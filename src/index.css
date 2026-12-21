@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@fontsource-variable/nunito-sans";
+@import "./styles/print.css";
 
 /*
  * Design tokens, three tiers:

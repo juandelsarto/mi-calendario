@@ -12,13 +12,13 @@ interface DayCellProps {
   background: BackgroundId;
 }
 
-function hasCelebration(cell: MonthCell): boolean {
+export function hasCelebration(cell: MonthCell): boolean {
   return cell.dates.some(
     (date) => date.type === "birthday" || date.type === "anniversary",
   );
 }
 
-function backgroundStyle(background: BackgroundId, veiled: boolean) {
+export function backgroundStyle(background: BackgroundId, veiled: boolean) {
   if (!veiled || background === "plain") return undefined;
   return {
     backgroundImage: `linear-gradient(var(--calendar-veil), var(--calendar-veil)), url(/backgrounds/${background}.svg)`,
