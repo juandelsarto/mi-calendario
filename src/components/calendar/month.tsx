@@ -71,6 +71,7 @@ export function Month({
                   key={`${cell.month}-${cell.day}`}
                   cell={cell}
                   background={background}
+                  weekStart={weekStart}
                 />
               ))}
             </tr>

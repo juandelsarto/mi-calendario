@@ -1,5 +1,7 @@
 import { weekdayOf } from "@/domain/dates";
+import type { WeekStart } from "@/domain/grid";
 import type { DayDate, MonthCell } from "@/domain/merge";
+import { showsRangeLabel, sortedByLane } from "@/domain/range-label";
 import { es } from "@/i18n/es";
 import { cn } from "@/lib/utils";
 import type { BackgroundId } from "@/state/backgrounds";
@@ -10,6 +12,7 @@ import { DATE_ICONS, HOLIDAY_ICONS } from "./icons";
 interface DayCellProps {
   cell: MonthCell;
   background: BackgroundId;
+  weekStart: WeekStart;
 }
 
 export function hasCelebration(cell: MonthCell): boolean {
@@ -56,7 +59,7 @@ function DateDot({ date }: { date: DayDate }) {
   );
 }
 
-export function DayCell({ cell, background }: DayCellProps) {
+export function DayCell({ cell, background, weekStart }: DayCellProps) {
   if (!cell.inMonth) {
     return (
       <td className="border border-border p-1 align-top text-xs text-muted-foreground @lg:p-1.5">
@@ -120,9 +123,16 @@ export function DayCell({ cell, background }: DayCellProps) {
               </li>
             );
           })}
-          {cell.dates.map((date) => {
+          {sortedByLane(cell.dates).map((date) => {
             const Icon = DATE_ICONS[date.type];
             const isRange = date.position !== "single";
+            const showLabel = showsRangeLabel({
+              year: cell.year,
+              month: cell.month,
+              day: cell.day,
+              position: date.position,
+              weekStart,
+            });
             return (
               <li
                 key={date.id}
@@ -133,16 +143,23 @@ export function DayCell({ cell, background }: DayCellProps) {
                   isRange
                     ? "bg-calendar-primary text-calendar-primary-foreground"
                     : "",
+                  // Ranges take the first slots, right under the day number.
+                  isRange && "order-first",
+                  !showLabel && "min-h-5",
                   RANGE_CLASSES[date.position],
                 )}
               >
-                <Icon
-                  className={cn(
-                    ENTRY_ICON_CLASSES,
-                    !isRange && "text-calendar-primary",
-                  )}
-                />
-                {date.name}
+                {showLabel ? (
+                  <>
+                    <Icon
+                      className={cn(
+                        ENTRY_ICON_CLASSES,
+                        !isRange && "text-calendar-primary",
+                      )}
+                    />
+                    {date.name}
+                  </>
+                ) : null}
               </li>
             );
           })}

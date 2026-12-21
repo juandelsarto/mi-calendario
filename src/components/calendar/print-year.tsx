@@ -5,6 +5,7 @@ import type { WeekStart } from "@/domain/grid";
 import type { Holiday } from "@/domain/holidays";
 import { buildYearView, type MonthCell, type ShowFlags } from "@/domain/merge";
 import { buildPageCss } from "@/domain/print-format";
+import { showsRangeLabel, sortedByLane } from "@/domain/range-label";
 import { localeFor, monthName, weekdayNames } from "@/i18n/calendar-intl";
 import { es } from "@/i18n/es";
 import type { BackgroundId } from "@/state/backgrounds";
@@ -29,9 +30,11 @@ interface PrintYearProps {
 function PrintCell({
   cell,
   background,
+  weekStart,
 }: {
   cell: MonthCell;
   background: BackgroundId;
+  weekStart: WeekStart;
 }) {
   if (!cell.inMonth) return <td className="print-cell print-cell-outside" />;
   const classes = ["print-cell"];
@@ -55,8 +58,15 @@ function PrintCell({
             </li>
           );
         })}
-        {cell.dates.map((date) => {
+        {sortedByLane(cell.dates).map((date) => {
           const Icon = DATE_ICONS[date.type];
+          const showLabel = showsRangeLabel({
+            year: cell.year,
+            month: cell.month,
+            day: cell.day,
+            position: date.position,
+            weekStart,
+          });
           return (
             <li
               key={date.id}
@@ -66,8 +76,14 @@ function PrintCell({
                   : "print-entry print-entry-range"
               }
             >
-              <Icon aria-hidden="true" className="print-icon" />
-              <span>{date.name}</span>
+              {showLabel ? (
+                <>
+                  <Icon aria-hidden="true" className="print-icon" />
+                  <span>{date.name}</span>
+                </>
+              ) : (
+                <span className="print-icon" aria-hidden="true" />
+              )}
             </li>
           );
         })}
@@ -128,6 +144,7 @@ export function PrintYear({
                       key={`${cell.month}-${cell.day}`}
                       cell={cell}
                       background={background}
+                      weekStart={weekStart}
                     />
                   ))}
                 </tr>

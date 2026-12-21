@@ -112,6 +112,12 @@
     margin: 0.5mm 0 0;
     padding: 0;
     list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .print-entry-range {
+    order: -1;
   }
 
   .print-entry {
