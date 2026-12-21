@@ -16,10 +16,11 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc -b",
     "test": "cross-env TZ=America/Argentina/Buenos_Aires vitest run",
-    "test:e2e": "echo \"E2E tests (Playwright + axe) are configured in Stage 8.\"",
+    "test:e2e": "playwright test",
     "holidays:update": "node scripts/holidays-snapshot.mjs",
-    "verify:embed": "echo \"scripts/verify-embed.mjs is created in Stage 7.\"",
-    "prepare": "husky"
+    "verify:embed": "node scripts/verify-embed.mjs",
+    "prepare": "husky",
+    "test:e2e:install": "playwright install chromium webkit"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs}": [
@@ -43,7 +44,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",

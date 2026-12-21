@@ -27,15 +27,21 @@ function readPreviewHeaders(): Record<string, string> {
   const headers: Record<string, string> = {};
   for (const { key, value } of rule.headers) headers[key] = value;
 
-  // Only for the simulated parent frame used by the Playwright e2e tests.
+  // Only for the Playwright e2e run (it defines EMBED_TEST_ORIGIN; production never does):
+  // - the simulated parent frame is added to frame-ancestors, and
+  // - upgrade-insecure-requests is dropped, because the preview is plain http and WebKit
+  //   would upgrade the asset requests to https and break the page. Production keeps it
+  //   (vercel.json, guarded by tests/unit/headers.test.ts).
   const embedTestOrigin = process.env.EMBED_TEST_ORIGIN;
   const csp = headers["Content-Security-Policy"];
   if (embedTestOrigin && csp) {
-    headers["Content-Security-Policy"] = csp.replace(
-      /frame-ancestors ([^;]*)/,
-      (_match, origins: string) =>
-        `frame-ancestors ${origins} ${embedTestOrigin}`,
-    );
+    headers["Content-Security-Policy"] = csp
+      .replace(
+        /frame-ancestors ([^;]*)/,
+        (_match, origins: string) =>
+          `frame-ancestors ${origins} ${embedTestOrigin}`,
+      )
+      .replace(/;\s*upgrade-insecure-requests/, "");
   }
   return headers;
 }
