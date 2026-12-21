@@ -18,6 +18,7 @@ export const es = {
     yearLabel: "Año",
     customize: "Personalizar",
     print: "Imprimir",
+    printNewTab: "Imprimir en pestaña nueva",
   },
   calendar: {
     regionLabel: "Calendario",
@@ -108,6 +109,11 @@ export const es = {
     resetTitle: "¿Restablecer la demo?",
     resetDescription: "Vuelve a los titulares y colores de ejemplo",
     resetConfirm: "Restablecer",
+  },
+  print: {
+    footer: "Mi calendario · feriados oficiales: ArgentinaDatos",
+    bannerText: "Tu calendario está listo para imprimir.",
+    bannerButton: "Imprimir o guardar en PDF",
   },
   showcase: {
     open: "Abrir la demo",

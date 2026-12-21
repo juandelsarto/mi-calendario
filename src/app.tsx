@@ -3,8 +3,10 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { HolidayNotice } from "@/components/calendar/holiday-notice";
 import { Legend } from "@/components/calendar/legend";
+import { PrintYear } from "@/components/calendar/print-year";
 import { CustomizeSheet } from "@/components/customize/customize-sheet";
 import { Header } from "@/components/header";
+import { PrintBanner } from "@/components/print-banner";
 import { Showcase } from "@/components/showcase";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { FamilyDate, Owner } from "@/data/contract";
@@ -13,7 +15,7 @@ import { useHolidays } from "@/data/holidays/use-holidays";
 import { useEmbed } from "@/embed/embed-context";
 import { es } from "@/i18n/es";
 import { colorStyleVars, resolveColors } from "@/state/calendar-colors";
-import { buildShareHash } from "@/state/share-link";
+import { buildShareUrl } from "@/state/share-link";
 import { getBrowserStorage } from "@/state/storage";
 import { usePreferences } from "@/state/use-preferences";
 
@@ -29,8 +31,14 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
   const dataSource = useDataSource();
   const { isCompact } = useEmbed();
   const ownerIds = useMemo(() => owners.map((owner) => owner.id), [owners]);
-  const { activeOwner, prefs, setActiveOwner, updatePrefs, reset } =
-    usePreferences(ownerIds, { currentYear: CURRENT_YEAR });
+  const {
+    activeOwner,
+    prefs,
+    printRequested,
+    setActiveOwner,
+    updatePrefs,
+    reset,
+  } = usePreferences(ownerIds, { currentYear: CURRENT_YEAR });
   const [loaded, setLoaded] = useState<LoadedDates | null>(null);
   const [storageAvailable] = useState(() => getBrowserStorage() !== null);
   const holidays = useHolidays(prefs.year);
@@ -56,6 +64,7 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
   const colorVars = colorStyleVars(resolveColors(prefs));
   const todayMonth = new Date().getMonth() + 1;
   const initialMonth = prefs.year === CURRENT_YEAR ? todayMonth : 1;
+  const shared = { activeOwner, prefs };
 
   if (isCompact) {
     return (
@@ -70,7 +79,7 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
           holidays={holidays.holidays}
           show={prefs.show}
           ownerName={ownerName}
-          openHref={`${window.location.pathname}${buildShareHash({ activeOwner, prefs })}`}
+          openHref={buildShareUrl(window.location.href, shared)}
         />
       </div>
     );
@@ -78,7 +87,8 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
 
   return (
     <TooltipProvider>
-      <div className="flex h-dvh flex-col" style={colorVars}>
+      <div className="flex h-dvh flex-col" style={colorVars} data-screen-only>
+        {printRequested ? <PrintBanner onPrint={() => window.print()} /> : null}
         <Header
           owners={owners}
           activeOwner={activeOwner}
@@ -87,6 +97,9 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
           year={prefs.year}
           onYearChange={(year) => updatePrefs({ year })}
           onPrint={() => window.print()}
+          printHref={buildShareUrl(window.location.href, shared, {
+            print: true,
+          })}
           customize={
             <CustomizeSheet
               prefs={prefs}
@@ -130,6 +143,17 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
           origin={holidays.origin}
         />
       </div>
+      <PrintYear
+        year={prefs.year}
+        language={prefs.language}
+        weekStart={prefs.weekStart}
+        background={prefs.background}
+        format={prefs.format}
+        dates={dates}
+        holidays={holidays.holidays}
+        show={prefs.show}
+        style={colorVars}
+      />
     </TooltipProvider>
   );
 }

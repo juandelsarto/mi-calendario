@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "@/app";
 import { DataSourceProvider } from "@/data/data-source-provider";
+import { EmbedProvider } from "@/embed/embed-context";
 
 import "@/index.css";
 
@@ -14,7 +15,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <DataSourceProvider>
-      <App />
+      <EmbedProvider>
+        <App />
+      </EmbedProvider>
     </DataSourceProvider>
   </StrictMode>,
 );

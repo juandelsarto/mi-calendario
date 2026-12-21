@@ -51,3 +51,14 @@ Los previews de Vercel de la demo y `localhost` no están en `frame-ancestors`, 
 
 - La toolbar de Vercel (decisión 13) se apaga en el proyecto; en un preview con la toolbar prendida cargaría scripts de `vercel.live` y la CSP los bloquearía.
 - Confirmar que `juancruzdelsarto.com` redirige a `www` (etapa 7).
+
+## Modo embebido (etapa 7.2)
+
+- **Detección.** `useEmbedded` (`src/embed/use-embedded.ts`) compara `window.self !== window.top` dentro de un `try`; si acceder a `top` lanza (iframe de otro origen), se trata como embebido. Pone `data-embedded` en `<html>`. En el servidor devuelve `false`.
+- **Modo vitrina.** `EmbedProvider` expone `isCompact` con `matchMedia('(max-height: 419.98px)')`, embebido o no. Con alto menor a 420 px se muestra el mes actual de solo lectura, un título corto y el enlace "Abrir la demo ↗" (`target="_blank"`, `rel="noopener noreferrer"`), sin navegador de meses ni panel. El enlace es la URL actual sin hash más `#p=<preferencias>`.
+- **Imprimir.** Embebido, el botón pasa a ser el enlace "Imprimir en pestaña nueva ↗" hacia `#p=…&print=1`: `window.print()` dentro de un iframe es poco confiable (sobre todo en Safari) y la persona no ve qué se imprime. Fuera de un iframe llama a `window.print()`.
+- **`print=1`.** Al abrir con ese parámetro no se llama a `print()` solo. Aparece un banner arriba con el botón "Imprimir o guardar en PDF". El hash se valida con el mismo esquema zod que las preferencias guardadas; un hash inválido se ignora sin avisar (el banner depende solo del parámetro `print`).
+
+### Desvío respecto del plan
+
+El plan (sección 5.3) decía que el botón "queda enfocado". Se deja **sin foco automático**: la regla de no enfocar nada al cargar (ni `autoFocus` ni `.focus()`) gana, porque dentro de un iframe un foco automático puede mover la página del portfolio y la vista previa en hover no debe robar el foco. El botón es grande y visible, y se llega con Tab como cualquier otro.

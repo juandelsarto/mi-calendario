@@ -1,4 +1,4 @@
-import { Printer } from "lucide-react";
+import { ExternalLink, Printer } from "lucide-react";
 import { useId, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,8 @@ interface HeaderProps {
   year: number;
   onYearChange: (year: number) => void;
   onPrint: () => void;
+  /** Where "Imprimir en pestaña nueva" leads when the demo is embedded. */
+  printHref: string;
   /** The "Personalizar" trigger plus its panel (see CustomizeSheet). */
   customize: ReactNode;
 }
@@ -39,6 +41,7 @@ export function Header({
   year,
   onYearChange,
   onPrint,
+  printHref,
   customize,
 }: HeaderProps) {
   const { isEmbedded } = useEmbed();
@@ -109,10 +112,22 @@ export function Header({
         </div>
         <div className="ml-auto flex flex-wrap gap-2">
           {customize}
-          <Button type="button" variant="outline" onClick={onPrint}>
-            <Printer aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">{es.header.print}</span>
-          </Button>
+          {isEmbedded ? (
+            <Button asChild variant="outline">
+              <a href={printHref} target="_blank" rel="noopener noreferrer">
+                <Printer aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">
+                  {es.header.printNewTab}
+                </span>
+                <ExternalLink aria-hidden="true" />
+              </a>
+            </Button>
+          ) : (
+            <Button type="button" variant="outline" onClick={onPrint}>
+              <Printer aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">{es.header.print}</span>
+            </Button>
+          )}
         </div>
       </div>
     </header>

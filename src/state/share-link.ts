@@ -60,6 +60,19 @@ export function buildShareHash(
 }
 
 /**
+ * Absolute URL of this same page with the state in the hash: the current URL
+ * without its own hash, plus `#p=…` (and `&print=1` for the print flow).
+ */
+export function buildShareUrl(
+  currentHref: string,
+  shared: SharedPrefs,
+  options: { print?: boolean } = {},
+): string {
+  const base = currentHref.split("#")[0] ?? currentHref;
+  return `${base}${buildShareHash(shared, options)}`;
+}
+
+/**
  * Reads the hash. Never throws: anything malformed yields `shared: null`.
  * Preferences go through the same field validation and normalization as stored ones.
  */

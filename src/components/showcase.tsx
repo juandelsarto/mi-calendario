@@ -22,7 +22,7 @@ interface ShowcaseProps {
   holidays: readonly Holiday[];
   show: ShowFlags;
   ownerName: string;
-  /** Where "Abrir la demo" leads (the same app, with the state in the hash). */
+  /** Where "Abrir la demo" leads (the same app, absolute URL with the state in the hash). */
   openHref: string;
 }
 
@@ -50,7 +50,7 @@ export function Showcase({
           {es.showcase.title}
         </span>
         <Button asChild size="sm">
-          <a href={openHref} target="_blank" rel="noopener">
+          <a href={openHref} target="_blank" rel="noopener noreferrer">
             {es.showcase.open}
             <ExternalLink aria-hidden="true" />
           </a>
