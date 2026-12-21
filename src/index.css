@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/nunito-sans";
+@import "./styles/print.css";
+
+/*
+ * Design tokens, three tiers:
+ *   1. palette  (--palette-*)    raw values, never used directly in components
+ *   2. semantic (--background…)  UI roles, mapped to Tailwind utilities below
+ *   3. calendar (--calendar-*)   colors the user can customize at runtime
+ * Light theme only: the calendar is meant for paper.
+ */
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    /* 1. Palette */
+    --palette-white: #ffffff;
+    --palette-ink-50: #f7f9fb;
+    --palette-ink-100: #eef2f6;
+    --palette-ink-200: #d9e0e7;
+    --palette-ink-400: #778594;
+    --palette-ink-600: #526070;
+    --palette-ink-900: #14202b;
+    --palette-blue-100: #dbe8f5;
+    --palette-blue-700: #1f4e79;
+    --palette-blue-800: #173b5c;
+    --palette-orange-700: #c2410c;
+    --palette-red-700: #b42318;
+
+    /* 2. Semantic UI roles */
+    --background: var(--palette-ink-50);
+    --foreground: var(--palette-ink-900);
+    --card: var(--palette-white);
+    --card-foreground: var(--palette-ink-900);
+    --popover: var(--palette-white);
+    --popover-foreground: var(--palette-ink-900);
+    --primary: var(--palette-blue-700);
+    --primary-foreground: var(--palette-white);
+    --secondary: var(--palette-ink-100);
+    --secondary-foreground: var(--palette-ink-900);
+    --muted: var(--palette-ink-100);
+    --muted-foreground: var(--palette-ink-600);
+    --accent: var(--palette-blue-100);
+    --accent-foreground: var(--palette-blue-800);
+    --destructive: var(--palette-red-700);
+    --border: var(--palette-ink-200);
+    --input: var(--palette-ink-400);
+    --ring: var(--palette-blue-700);
+    --radius: 0.625rem;
+
+    /* 3. Calendar colors (overridden at runtime by the customization panel) */
+    --calendar-primary: var(--palette-blue-700);
+    --calendar-secondary: var(--palette-blue-100);
+    --calendar-accent: var(--palette-orange-700);
+    /* Text on top of each calendar color; set at runtime with getTextColor() */
+    --calendar-primary-foreground: var(--palette-white);
+    --calendar-secondary-foreground: var(--palette-ink-900);
+    --calendar-accent-foreground: var(--palette-white);
+    /* Soft white layer over the decorative cell backgrounds so text keeps AA contrast */
+    --calendar-veil: color-mix(in srgb, var(--card) 82%, transparent);
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  /*
+   * On screen the app is one h-dvh column and only the calendar area scrolls.
+   * Nothing may scroll the document (visually hidden text, focus rings...),
+   * which would add a second scrollbar when embedded. Print resets this (print.css).
+   */
+  @media screen {
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: "Nunito Sans Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-calendar-primary: var(--calendar-primary);
+  --color-calendar-secondary: var(--calendar-secondary);
+  --color-calendar-accent: var(--calendar-accent);
+  --color-calendar-primary-foreground: var(--calendar-primary-foreground);
+  --color-calendar-secondary-foreground: var(--calendar-secondary-foreground);
+  --color-calendar-accent-foreground: var(--calendar-accent-foreground);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

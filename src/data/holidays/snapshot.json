@@ -1,0 +1,226 @@
+{
+  "generatedAt": "2026-12-21T12:08:19.154Z",
+  "source": "https://api.argentinadatos.com",
+  "years": {
+    "2026": [
+      {
+        "month": 1,
+        "day": 1,
+        "type": "fixed",
+        "name": "Año nuevo"
+      },
+      {
+        "month": 2,
+        "day": 16,
+        "type": "fixed",
+        "name": "Carnaval"
+      },
+      {
+        "month": 2,
+        "day": 17,
+        "type": "fixed",
+        "name": "Carnaval"
+      },
+      {
+        "month": 3,
+        "day": 23,
+        "type": "bridge",
+        "name": "Puente turístico no laborable"
+      },
+      {
+        "month": 3,
+        "day": 24,
+        "type": "fixed",
+        "name": "Día Nacional de la Memoria por la Verdad y la Justicia"
+      },
+      {
+        "month": 4,
+        "day": 2,
+        "type": "fixed",
+        "name": "Día del Veterano y de los Caídos en la Guerra de Malvinas"
+      },
+      {
+        "month": 4,
+        "day": 3,
+        "type": "fixed",
+        "name": "Viernes Santo"
+      },
+      {
+        "month": 5,
+        "day": 1,
+        "type": "fixed",
+        "name": "Día del Trabajador"
+      },
+      {
+        "month": 5,
+        "day": 25,
+        "type": "fixed",
+        "name": "Día de la Revolución de Mayo"
+      },
+      {
+        "month": 6,
+        "day": 15,
+        "type": "movable",
+        "name": "Paso a la Inmortalidad del General Martín Güemes (17/6)"
+      },
+      {
+        "month": 6,
+        "day": 20,
+        "type": "fixed",
+        "name": "Paso a la Inmortalidad del General Manuel Belgrano"
+      },
+      {
+        "month": 7,
+        "day": 9,
+        "type": "fixed",
+        "name": "Día de la Independencia"
+      },
+      {
+        "month": 7,
+        "day": 10,
+        "type": "bridge",
+        "name": "Puente turístico no laborable"
+      },
+      {
+        "month": 8,
+        "day": 17,
+        "type": "movable",
+        "name": "Paso a la Inmortalidad del Gral. José de San Martín"
+      },
+      {
+        "month": 10,
+        "day": 12,
+        "type": "movable",
+        "name": "Día del Respeto a la Diversidad Cultural"
+      },
+      {
+        "month": 11,
+        "day": 9,
+        "type": "fixed",
+        "name": "Visita del papa León XIV"
+      },
+      {
+        "month": 11,
+        "day": 23,
+        "type": "movable",
+        "name": "Día de la Soberanía Nacional (20/11)"
+      },
+      {
+        "month": 12,
+        "day": 7,
+        "type": "bridge",
+        "name": "Puente turístico no laborable"
+      },
+      {
+        "month": 12,
+        "day": 8,
+        "type": "fixed",
+        "name": "Día de la Inmaculada Concepción de María"
+      },
+      {
+        "month": 12,
+        "day": 25,
+        "type": "fixed",
+        "name": "Navidad"
+      }
+    ],
+    "2027": [
+      {
+        "month": 1,
+        "day": 1,
+        "type": "fixed",
+        "name": "Año nuevo"
+      },
+      {
+        "month": 2,
+        "day": 8,
+        "type": "fixed",
+        "name": "Carnaval"
+      },
+      {
+        "month": 2,
+        "day": 9,
+        "type": "fixed",
+        "name": "Carnaval"
+      },
+      {
+        "month": 3,
+        "day": 24,
+        "type": "fixed",
+        "name": "Día Nacional de la Memoria por la Verdad y la Justicia"
+      },
+      {
+        "month": 3,
+        "day": 26,
+        "type": "fixed",
+        "name": "Viernes Santo"
+      },
+      {
+        "month": 4,
+        "day": 2,
+        "type": "fixed",
+        "name": "Día del Veterano y de los Caídos en la Guerra de Malvinas"
+      },
+      {
+        "month": 5,
+        "day": 1,
+        "type": "fixed",
+        "name": "Día del Trabajador"
+      },
+      {
+        "month": 5,
+        "day": 25,
+        "type": "fixed",
+        "name": "Día de la Revolución de Mayo"
+      },
+      {
+        "month": 6,
+        "day": 17,
+        "type": "movable",
+        "name": "Paso a la Inmortalidad del General Martín Güemes"
+      },
+      {
+        "month": 6,
+        "day": 20,
+        "type": "fixed",
+        "name": "Paso a la Inmortalidad del General Manuel Belgrano"
+      },
+      {
+        "month": 7,
+        "day": 9,
+        "type": "fixed",
+        "name": "Día de la Independencia"
+      },
+      {
+        "month": 8,
+        "day": 17,
+        "type": "movable",
+        "name": "Paso a la Inmortalidad del Gral. José de San Martín"
+      },
+      {
+        "month": 10,
+        "day": 12,
+        "type": "movable",
+        "name": "Día del Respeto a la Diversidad Cultural"
+      },
+      {
+        "month": 11,
+        "day": 20,
+        "type": "movable",
+        "name": "Día de la Soberanía Nacional"
+      },
+      {
+        "month": 12,
+        "day": 8,
+        "type": "fixed",
+        "name": "Día de la Inmaculada Concepción de María"
+      },
+      {
+        "month": 12,
+        "day": 25,
+        "type": "fixed",
+        "name": "Navidad"
+      }
+    ]
+  }
+}

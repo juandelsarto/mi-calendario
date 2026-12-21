@@ -1,0 +1,168 @@
+/*
+ * Printing. The print tree (.print-year) is a separate, simple render: it is
+ * hidden on screen and is the only thing shown in print. Sizes are in mm and
+ * come from --print-page-width / --print-page-height, which the <style> in
+ * PrintYear sets together with the @page rule for the selected format.
+ */
+
+.print-year {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  /* Hide the whole app UI, including Radix portals (direct children of body). */
+  body > *:not(#root),
+  #root > *:not(.print-year) {
+    display: none !important;
+  }
+
+  .print-year {
+    display: block;
+    color: #14202b;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-year * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-page {
+    display: flex;
+    flex-direction: column;
+    gap: 2mm;
+    width: var(--print-page-width);
+    height: var(--print-page-height);
+    overflow: hidden;
+    break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  /* No trailing blank page. */
+  .print-page:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .print-title {
+    margin: 0;
+    font-size: 20pt;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--calendar-primary);
+  }
+
+  .print-table {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .print-weekday {
+    height: 6mm;
+    border: 0.3mm solid #778594;
+    background: var(--calendar-secondary);
+    color: var(--calendar-secondary-foreground);
+    font-size: 8pt;
+    font-weight: 700;
+  }
+
+  .print-weekday abbr {
+    text-decoration: none;
+  }
+
+  .print-cell {
+    padding: 1mm;
+    border: 0.3mm solid #778594;
+    vertical-align: top;
+    overflow: hidden;
+  }
+
+  .print-cell-outside {
+    background: #f7f9fb;
+  }
+
+  .print-day {
+    display: inline-block;
+    min-width: 5mm;
+    padding: 0 1mm;
+    border-radius: 3mm;
+    text-align: center;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+
+  .print-cell-holiday .print-day {
+    background: var(--calendar-accent);
+    color: var(--calendar-accent-foreground);
+  }
+
+  .print-entries {
+    margin: 0.5mm 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .print-entry-range {
+    order: -1;
+  }
+
+  .print-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8mm;
+    margin-top: 0.6mm;
+    font-size: 7pt;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .print-entry-holiday {
+    font-weight: 700;
+  }
+
+  .print-entry-holiday .print-icon {
+    color: var(--calendar-accent);
+  }
+
+  .print-entry .print-icon {
+    color: var(--calendar-primary);
+  }
+
+  .print-entry-range {
+    padding: 0.3mm 0.8mm;
+    border-radius: 0.8mm;
+    background: var(--calendar-primary);
+    color: var(--calendar-primary-foreground);
+  }
+
+  .print-entry-range .print-icon {
+    color: inherit;
+  }
+
+  .print-icon {
+    flex: none;
+    width: 2.6mm;
+    height: 2.6mm;
+    margin-top: 0.2mm;
+  }
+
+  .print-footer {
+    margin: 0;
+    font-size: 6.5pt;
+    color: #526070;
+  }
+}
