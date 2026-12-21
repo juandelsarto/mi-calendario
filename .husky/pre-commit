@@ -1,0 +1,2 @@
+pnpm exec lint-staged
+if [ -n "$PRIVACY_DENYLIST" ] && [ -f "$PRIVACY_DENYLIST" ]; then node "$(dirname "$PRIVACY_DENYLIST")/scan.mjs" "$PRIVACY_DENYLIST" . ; fi
