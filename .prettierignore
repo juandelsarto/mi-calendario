@@ -7,3 +7,4 @@ blob-report
 pnpm-lock.yaml
 *.tsbuildinfo
 src/data/holidays/snapshot.json
+plans/
