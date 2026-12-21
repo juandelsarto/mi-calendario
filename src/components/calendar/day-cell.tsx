@@ -33,6 +33,15 @@ const RANGE_CLASSES: Record<DayDate["position"], string> = {
   end: "-ml-1 rounded-l-none @lg:-ml-1.5",
 };
 
+/*
+ * Entry text inside a cell: the icon sits inline before the text so wrapped lines
+ * use the full cell width; words wrap normally (hyphenated with the es dictionary)
+ * and are only split when a single word cannot fit; at most 4 lines, full text in title.
+ */
+const ENTRY_TEXT_CLASSES =
+  "line-clamp-4 text-xs leading-tight [overflow-wrap:break-word] hyphens-auto";
+const ENTRY_ICON_CLASSES = "mr-1 inline-block size-3 align-[-1px]";
+
 function DateDot({ date }: { date: DayDate }) {
   return (
     <span
@@ -64,7 +73,7 @@ export function DayCell({ cell, background }: DayCellProps) {
   return (
     <td
       className={cn(
-        "border border-border p-1 align-top @lg:p-1.5",
+        "relative border border-border p-1 align-top @lg:p-1.5",
         isWeekend && "bg-calendar-secondary text-calendar-secondary-foreground",
         veiled && "text-foreground",
       )}
@@ -95,19 +104,19 @@ export function DayCell({ cell, background }: DayCellProps) {
           ))}
         </div>
 
-        <ul className="hidden flex-col gap-0.5 @lg:flex">
+        <ul lang="es" className="hidden flex-col gap-0.5 @lg:flex">
           {cell.holidays.map((holiday) => {
             const Icon = HOLIDAY_ICONS[holiday.type];
             return (
               <li
                 key={`${holiday.name}-${holiday.type}`}
-                title={es.holidayTypes[holiday.type]}
-                className="flex items-start gap-1 text-xs leading-tight font-semibold"
+                title={`${holiday.name} (${es.holidayTypes[holiday.type]})`}
+                className={ENTRY_TEXT_CLASSES + " font-semibold"}
               >
-                <Icon className="mt-px size-3 shrink-0 text-calendar-accent" />
-                <span className="min-w-0 [overflow-wrap:anywhere]">
-                  {holiday.name}
-                </span>
+                <Icon
+                  className={ENTRY_ICON_CLASSES + " text-calendar-accent"}
+                />
+                {holiday.name}
               </li>
             );
           })}
@@ -117,9 +126,10 @@ export function DayCell({ cell, background }: DayCellProps) {
             return (
               <li
                 key={date.id}
-                title={es.dateTypes[date.type]}
+                title={`${date.name} (${es.dateTypes[date.type]})`}
                 className={cn(
-                  "flex items-start gap-1 rounded-sm px-1 py-0.5 text-xs leading-tight",
+                  ENTRY_TEXT_CLASSES,
+                  "rounded-sm px-1 py-0.5",
                   isRange
                     ? "bg-calendar-primary text-calendar-primary-foreground"
                     : "",
@@ -128,13 +138,11 @@ export function DayCell({ cell, background }: DayCellProps) {
               >
                 <Icon
                   className={cn(
-                    "mt-px size-3 shrink-0",
+                    ENTRY_ICON_CLASSES,
                     !isRange && "text-calendar-primary",
                   )}
                 />
-                <span className="min-w-0 [overflow-wrap:anywhere]">
-                  {date.name}
-                </span>
+                {date.name}
               </li>
             );
           })}

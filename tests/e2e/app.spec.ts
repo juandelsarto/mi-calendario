@@ -89,3 +89,15 @@ test("nothing is focused automatically on load", async ({ page }) => {
   const active = await page.evaluate(() => document.activeElement?.tagName);
   expect(active).toBe("BODY");
 });
+
+test("only the calendar area scrolls, never the document", async ({ page }) => {
+  const overflow = await page.evaluate(() => ({
+    document:
+      document.documentElement.scrollHeight >
+      document.documentElement.clientHeight,
+    horizontal:
+      document.documentElement.scrollWidth >
+      document.documentElement.clientWidth,
+  }));
+  expect(overflow).toEqual({ document: false, horizontal: false });
+});

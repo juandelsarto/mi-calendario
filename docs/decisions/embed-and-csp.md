@@ -62,3 +62,7 @@ Los previews de Vercel de la demo y `localhost` no están en `frame-ancestors`, 
 ### Desvío respecto del plan
 
 El plan (sección 5.3) decía que el botón "queda enfocado". Se deja **sin foco automático**: la regla de no enfocar nada al cargar (ni `autoFocus` ni `.focus()`) gana, porque dentro de un iframe un foco automático puede mover la página del portfolio y la vista previa en hover no debe robar el foco. El botón es grande y visible, y se llega con Tab como cualquier otro.
+
+## Nota sobre `upgrade-insecure-requests` en el preview de pruebas
+
+Cuando existe `EMBED_TEST_ORIGIN` (solo en la corrida e2e), el preview además quita `upgrade-insecure-requests` de la CSP. El preview corre por HTTP y WebKit convertiría los pedidos de assets a HTTPS, lo que rompe la página. La producción no cambia: `vercel.json` mantiene la directiva y `tests/unit/headers.test.ts` lo vigila.

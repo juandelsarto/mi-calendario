@@ -76,7 +76,7 @@ export function CalendarView({
         // The region scrolls, so it must be reachable with the keyboard.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="[container-type:size] min-h-0 flex-1 overflow-y-auto overscroll-contain bg-card focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset"
+        className="[container-type:size] relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-card focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset"
       >
         {yearView.months.map(({ month, weeks }) => (
           <section

@@ -58,7 +58,7 @@ export function Header({
           <TooltipTrigger asChild>
             <button
               type="button"
-              className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="inline-flex min-h-6 items-center rounded-full border border-border bg-muted px-2.5 text-xs font-medium text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {es.header.sampleBadge}
             </button>

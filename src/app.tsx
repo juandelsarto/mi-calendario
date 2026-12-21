@@ -74,11 +74,9 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
           month={todayMonth}
           language={prefs.language}
           weekStart={prefs.weekStart}
-          background={prefs.background}
           dates={dates}
           holidays={holidays.holidays}
           show={prefs.show}
-          ownerName={ownerName}
           openHref={buildShareUrl(window.location.href, shared)}
         />
       </div>

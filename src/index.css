@@ -60,10 +60,6 @@
     --calendar-accent-foreground: var(--palette-white);
     /* Soft white layer over the decorative cell backgrounds so text keeps AA contrast */
     --calendar-veil: color-mix(in srgb, var(--card) 82%, transparent);
-    /* Text on top of each calendar color; set at runtime with getTextColor() */
-    --calendar-primary-foreground: var(--palette-white);
-    --calendar-secondary-foreground: var(--palette-ink-900);
-    --calendar-accent-foreground: var(--palette-white);
   }
 
   * {
@@ -76,6 +72,19 @@
 
   html {
     @apply font-sans;
+  }
+
+  /*
+   * On screen the app is one h-dvh column and only the calendar area scrolls.
+   * Nothing may scroll the document (visually hidden text, focus rings...),
+   * which would add a second scrollbar when embedded. Print resets this (print.css).
+   */
+  @media screen {
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
   }
 }
 
@@ -108,25 +117,11 @@
   --color-calendar-primary-foreground: var(--calendar-primary-foreground);
   --color-calendar-secondary-foreground: var(--calendar-secondary-foreground);
   --color-calendar-accent-foreground: var(--calendar-accent-foreground);
-  --color-calendar-primary-foreground: var(--calendar-primary-foreground);
-  --color-calendar-secondary-foreground: var(--calendar-secondary-foreground);
-  --color-calendar-accent-foreground: var(--calendar-accent-foreground);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

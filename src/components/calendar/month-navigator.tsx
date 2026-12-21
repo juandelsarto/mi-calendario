@@ -49,7 +49,7 @@ export function MonthNavigator({
     <nav
       ref={navRef}
       aria-label={es.calendar.monthsNav}
-      className="shrink-0 overflow-x-auto border-b border-border bg-muted/40 p-2 md:w-32 md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0"
+      className="relative shrink-0 overflow-x-auto border-b border-border bg-muted/40 p-2 md:w-32 md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0"
     >
       <ul className="flex gap-2 md:flex-col">
         {yearView.months.map(({ month, weeks }) => {
