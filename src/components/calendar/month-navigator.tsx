@@ -60,13 +60,15 @@ export function MonthNavigator({
                 type="button"
                 onClick={() => onSelect(month)}
                 aria-current={isCurrent ? "true" : undefined}
-                aria-label={monthName(language, yearView.year, month)}
                 className={cn(
                   "flex w-full flex-col items-center gap-1 rounded-md border-2 border-transparent p-1 text-xs font-medium outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                   isCurrent && "border-primary bg-card",
                 )}
               >
                 <MonthThumbnail weeks={weeks} />
+                <span className="sr-only">
+                  {monthName(language, yearView.year, month)}
+                </span>
                 <span aria-hidden="true">
                   {monthShortName(language, yearView.year, month)}
                 </span>
