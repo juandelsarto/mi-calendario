@@ -33,6 +33,9 @@ interface HeaderProps {
   customize: ReactNode;
 }
 
+/** Below md the actions collapse to icon buttons (the text stays as the accessible name). */
+const ACTION_CLASSES = "max-md:w-9 max-md:px-0";
+
 export function Header({
   owners,
   activeOwner,
@@ -49,9 +52,9 @@ export function Header({
   const yearId = useId();
 
   return (
-    <header className="shrink-0 border-b border-border bg-card px-3 py-3 md:px-5">
+    <header className="shrink-0 border-b border-border bg-card px-3 py-2 md:px-5 md:py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="text-xl font-bold text-primary md:text-2xl">
+        <h1 className="text-lg font-bold text-primary md:text-2xl">
           {es.app.title}
         </h1>
         <Tooltip>
@@ -72,13 +75,13 @@ export function Header({
         </p>
       )}
 
-      <div className="mt-2 flex flex-wrap items-end gap-2 sm:mt-3 sm:gap-3">
-        <div className="flex flex-col gap-1">
-          <Label htmlFor={ownerId} className="text-xs">
+      <div className="mt-1.5 flex items-end gap-2 md:mt-3 md:flex-wrap md:gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-none">
+          <Label htmlFor={ownerId} className="sr-only text-xs md:not-sr-only">
             {es.header.ownerLabel}
           </Label>
           <Select value={activeOwner} onValueChange={onOwnerChange}>
-            <SelectTrigger id={ownerId} className="w-32 sm:w-44">
+            <SelectTrigger id={ownerId} className="w-full md:w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -91,14 +94,14 @@ export function Header({
           </Select>
         </div>
         <div className="flex flex-col gap-1">
-          <Label htmlFor={yearId} className="text-xs">
+          <Label htmlFor={yearId} className="sr-only text-xs md:not-sr-only">
             {es.header.yearLabel}
           </Label>
           <Select
             value={String(year)}
             onValueChange={(value) => onYearChange(Number(value))}
           >
-            <SelectTrigger id={yearId} className="w-24">
+            <SelectTrigger id={yearId} className="w-24 max-md:w-[5.5rem]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -110,23 +113,44 @@ export function Header({
             </SelectContent>
           </Select>
         </div>
-        <div className="ml-auto flex flex-wrap gap-2">
+        <div className="flex shrink-0 gap-2 md:ml-auto md:flex-wrap">
           {customize}
           {isEmbedded ? (
-            <Button asChild variant="outline">
-              <a href={printHref} target="_blank" rel="noopener noreferrer">
-                <Printer aria-hidden="true" />
-                <span className="sr-only sm:not-sr-only">
-                  {es.header.printNewTab}
-                </span>
-                <ExternalLink aria-hidden="true" />
-              </a>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild variant="outline" className={ACTION_CLASSES}>
+                  <a href={printHref} target="_blank" rel="noopener noreferrer">
+                    <Printer aria-hidden="true" />
+                    <span className="sr-only md:not-sr-only">
+                      {es.header.printNewTab}
+                    </span>
+                    <ExternalLink aria-hidden="true" />
+                  </a>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="md:hidden">
+                {es.header.printNewTab}
+              </TooltipContent>
+            </Tooltip>
           ) : (
-            <Button type="button" variant="outline" onClick={onPrint}>
-              <Printer aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">{es.header.print}</span>
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={ACTION_CLASSES}
+                  onClick={onPrint}
+                >
+                  <Printer aria-hidden="true" />
+                  <span className="sr-only md:not-sr-only">
+                    {es.header.print}
+                  </span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent className="md:hidden">
+                {es.header.print}
+              </TooltipContent>
+            </Tooltip>
           )}
         </div>
       </div>

@@ -10,7 +10,7 @@ export function MonthThumbnail({ weeks }: MonthThumbnailProps) {
   return (
     <span
       aria-hidden="true"
-      className="grid w-full grid-cols-7 gap-px rounded-sm border border-border bg-card p-1"
+      className="grid w-full grid-cols-7 gap-px rounded-sm border border-border bg-card p-0.5 md:p-1"
     >
       {weeks.flat().map((cell) => {
         const isHoliday = cell.holidays.length > 0;
@@ -24,9 +24,9 @@ export function MonthThumbnail({ weeks }: MonthThumbnailProps) {
             )}
           >
             {isHoliday ? (
-              <span className="size-1.5 rounded-full bg-calendar-accent" />
+              <span className="size-1 rounded-full bg-calendar-accent md:size-1.5" />
             ) : hasDate ? (
-              <span className="size-1.5 rounded-full bg-calendar-primary" />
+              <span className="size-1 rounded-full bg-calendar-primary md:size-1.5" />
             ) : null}
           </span>
         );

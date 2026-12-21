@@ -2,6 +2,8 @@ import { es } from "../../src/i18n/es";
 
 import { FIXED_YEAR, expect, test } from "./fixtures";
 
+import type { Page } from "@playwright/test";
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
@@ -30,7 +32,20 @@ test("loads the calendar with the sample data badge and the month navigator", as
   );
 });
 
+/** On narrow screens the legend sits behind a "Referencias" disclosure. */
+async function openLegendIfCollapsed(page: Page) {
+  const toggle = page.getByRole("button", { name: es.legend.title });
+  if (
+    (await toggle.isVisible()) &&
+    (await toggle.getAttribute("aria-expanded")) === "false"
+  ) {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  }
+}
+
 test("switching profile changes the legend and the dates", async ({ page }) => {
+  await openLegendIfCollapsed(page);
   await page.getByRole("combobox", { name: es.header.ownerLabel }).click();
   await page.getByRole("option", { name: "Agenda de trabajo" }).click();
   await expect(page.getByText(es.legend.noBirthdays)).toBeVisible();
@@ -100,4 +115,33 @@ test("only the calendar area scrolls, never the document", async ({ page }) => {
       document.documentElement.clientWidth,
   }));
   expect(overflow).toEqual({ document: false, horizontal: false });
+});
+
+test("a multi-day range shows its name once per week row but keeps the full accessible text", async ({
+  page,
+}) => {
+  const section = page.locator('section[data-month="7"]');
+  const rangeName = "Vacaciones de invierno";
+  await expect(
+    section.locator(`li[title^="${rangeName}"]`).first(),
+  ).toBeAttached();
+  const rows = section.locator("tbody tr").filter({
+    has: page.locator(`li[title^="${rangeName}"]`),
+  });
+  const rowCount = await rows.count();
+  expect(rowCount).toBeGreaterThanOrEqual(2);
+  for (let index = 0; index < rowCount; index += 1) {
+    const labelled = await rows
+      .nth(index)
+      .locator(`li[title^="${rangeName}"]`)
+      .evaluateAll(
+        (items) => items.filter((item) => item.textContent?.trim()).length,
+      );
+    expect(labelled).toBe(1);
+  }
+  // Every day cell still speaks the full text.
+  const spoken = section.locator("td", {
+    has: page.locator(`.sr-only:has-text("${rangeName}")`),
+  });
+  expect(await spoken.count()).toBeGreaterThan(rowCount);
 });

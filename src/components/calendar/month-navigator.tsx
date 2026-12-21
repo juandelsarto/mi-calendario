@@ -40,32 +40,36 @@ export function MonthNavigator({
     if (box.top < navBox.top) nav.scrollTop -= navBox.top - box.top + 8;
     else if (box.bottom > navBox.bottom)
       nav.scrollTop += box.bottom - navBox.bottom + 8;
-    if (box.left < navBox.left) nav.scrollLeft -= navBox.left - box.left + 8;
-    else if (box.right > navBox.right)
-      nav.scrollLeft += box.right - navBox.right + 8;
+    // Horizontal strip (below md): center the current chip with scrollLeft.
+    if (nav.scrollWidth > nav.clientWidth + 1) {
+      nav.scrollLeft +=
+        box.left + box.width / 2 - (navBox.left + navBox.width / 2);
+    }
   }, [currentMonth]);
 
   return (
     <nav
       ref={navRef}
       aria-label={es.calendar.monthsNav}
-      className="relative shrink-0 overflow-x-auto border-b border-border bg-muted/40 p-2 md:w-32 md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0"
+      className="relative shrink-0 [scrollbar-width:thin] overflow-x-auto border-b border-border bg-muted/40 p-1.5 md:w-32 md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0 md:p-2"
     >
-      <ul className="flex gap-2 md:flex-col">
+      <ul className="flex gap-1.5 md:flex-col md:gap-2">
         {yearView.months.map(({ month, weeks }) => {
           const isCurrent = month === currentMonth;
           return (
-            <li key={month} className="w-20 shrink-0 md:w-full">
+            <li key={month} className="shrink-0 md:w-full">
               <button
                 type="button"
                 onClick={() => onSelect(month)}
                 aria-current={isCurrent ? "true" : undefined}
                 className={cn(
-                  "flex w-full flex-col items-center gap-1 rounded-md border-2 border-transparent p-1 text-xs font-medium outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "flex w-full items-center gap-1.5 rounded-md border-2 border-transparent px-1.5 py-0.5 text-xs font-medium outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:flex-col md:gap-1 md:p-1",
                   isCurrent && "border-primary bg-card",
                 )}
               >
-                <MonthThumbnail weeks={weeks} />
+                <span className="block w-7 shrink-0 md:w-full">
+                  <MonthThumbnail weeks={weeks} />
+                </span>
                 <span className="sr-only">
                   {monthName(language, yearView.year, month)}
                 </span>

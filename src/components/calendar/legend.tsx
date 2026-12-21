@@ -1,8 +1,12 @@
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { useId, useState } from "react";
+
 import type { OwnerKind } from "@/data/contract";
 import type { HolidayOrigin } from "@/data/holidays/holidays-source";
 import type { ShowFlags } from "@/domain/merge";
 import { formatDataDate } from "@/i18n/calendar-intl";
 import { es, format } from "@/i18n/es";
+import { cn } from "@/lib/utils";
 
 import { DATE_ICONS, HOLIDAY_ICONS } from "./icons";
 
@@ -25,6 +29,8 @@ function sourceLine(
 }
 
 export function Legend({ show, ownerKind, dataDate, origin }: LegendProps) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
   const hasBirthdays = ownerKind !== "work";
   const holidayTypes = ["fixed", "movable", "bridge"] as const;
   const dateTypes = hasBirthdays
@@ -34,56 +40,82 @@ export function Legend({ show, ownerKind, dataDate, origin }: LegendProps) {
   return (
     <footer
       aria-label={es.legend.title}
-      className="shrink-0 border-t border-border bg-card px-3 py-2 text-xs text-muted-foreground md:px-5"
+      className="relative shrink-0 border-t border-border bg-card px-3 py-0.5 text-xs text-muted-foreground md:px-5 md:py-2"
     >
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-foreground">
-        {show.holidays
-          ? holidayTypes.map((type) => {
-              const Icon = HOLIDAY_ICONS[type];
-              return (
-                <li key={type} className="flex items-center gap-1">
-                  <Icon
-                    aria-hidden="true"
-                    className="size-3.5 text-calendar-accent"
-                  />
-                  {es.holidayTypes[type]}
-                </li>
-              );
-            })
-          : null}
-        {show.birthdays
-          ? dateTypes.map((type) => {
-              const Icon = DATE_ICONS[type];
-              return (
-                <li key={type} className="flex items-center gap-1">
-                  <Icon
-                    aria-hidden="true"
-                    className="size-3.5 text-calendar-primary"
-                  />
-                  {es.dateTypes[type]}
-                </li>
-              );
-            })
-          : null}
-        {show.special ? (
-          <li className="flex items-center gap-1">
-            <DATE_ICONS.special
-              aria-hidden="true"
-              className="size-3.5 text-calendar-primary"
-            />
-            {es.dateTypes.special}
-          </li>
-        ) : null}
-      </ul>
-      <ul className="mt-1 flex flex-col gap-0.5">
-        {!show.holidays ? <li>{es.legend.holidaysOff}</li> : null}
-        {!show.birthdays && hasBirthdays ? (
-          <li>{es.legend.birthdaysOff}</li>
-        ) : null}
-        {!hasBirthdays ? <li>{es.legend.noBirthdays}</li> : null}
-        {!show.special ? <li>{es.legend.specialOff}</li> : null}
-        {show.holidays ? <li>{sourceLine(dataDate, origin)}</li> : null}
-      </ul>
+      {/* Below md the references collapse behind a disclosure to leave room for the calendar. */}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setOpen(false);
+        }}
+        className="flex min-h-8 w-full items-center gap-1 rounded-md text-left font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
+      >
+        {es.legend.title}
+        {open ? (
+          <ChevronDown aria-hidden="true" className="size-4" />
+        ) : (
+          <ChevronUp aria-hidden="true" className="size-4" />
+        )}
+      </button>
+      <div
+        id={panelId}
+        className={cn(
+          open ? "block" : "hidden",
+          "max-md:absolute max-md:inset-x-0 max-md:bottom-full max-md:border-t max-md:border-border max-md:bg-card max-md:px-3 max-md:py-2 max-md:shadow-lg md:block",
+        )}
+      >
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-foreground">
+          {show.holidays
+            ? holidayTypes.map((type) => {
+                const Icon = HOLIDAY_ICONS[type];
+                return (
+                  <li key={type} className="flex items-center gap-1">
+                    <Icon
+                      aria-hidden="true"
+                      className="size-3.5 text-calendar-accent"
+                    />
+                    {es.holidayTypes[type]}
+                  </li>
+                );
+              })
+            : null}
+          {show.birthdays
+            ? dateTypes.map((type) => {
+                const Icon = DATE_ICONS[type];
+                return (
+                  <li key={type} className="flex items-center gap-1">
+                    <Icon
+                      aria-hidden="true"
+                      className="size-3.5 text-calendar-primary"
+                    />
+                    {es.dateTypes[type]}
+                  </li>
+                );
+              })
+            : null}
+          {show.special ? (
+            <li className="flex items-center gap-1">
+              <DATE_ICONS.special
+                aria-hidden="true"
+                className="size-3.5 text-calendar-primary"
+              />
+              {es.dateTypes.special}
+            </li>
+          ) : null}
+        </ul>
+        <ul className="mt-1 flex flex-col gap-0.5">
+          {!show.holidays ? <li>{es.legend.holidaysOff}</li> : null}
+          {!show.birthdays && hasBirthdays ? (
+            <li>{es.legend.birthdaysOff}</li>
+          ) : null}
+          {!hasBirthdays ? <li>{es.legend.noBirthdays}</li> : null}
+          {!show.special ? <li>{es.legend.specialOff}</li> : null}
+          {show.holidays ? <li>{sourceLine(dataDate, origin)}</li> : null}
+        </ul>
+      </div>
     </footer>
   );
 }

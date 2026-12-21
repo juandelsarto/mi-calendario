@@ -12,6 +12,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import type { OwnerKind } from "@/data/contract";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { es } from "@/i18n/es";
@@ -54,12 +59,21 @@ export function CustomizeSheet({
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button type="button">
-          <SlidersHorizontal aria-hidden="true" />
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <SheetTrigger asChild>
+            <Button type="button" className="max-md:w-9 max-md:px-0">
+              <SlidersHorizontal aria-hidden="true" />
+              <span className="sr-only md:not-sr-only">
+                {es.customize.title}
+              </span>
+            </Button>
+          </SheetTrigger>
+        </TooltipTrigger>
+        <TooltipContent className="md:hidden">
           {es.customize.title}
-        </Button>
-      </SheetTrigger>
+        </TooltipContent>
+      </Tooltip>
       <SheetContent
         side={isWide ? "right" : "bottom"}
         className="max-h-dvh gap-0 overflow-y-auto data-[side=bottom]:max-h-[85dvh] data-[side=right]:w-full data-[side=right]:sm:max-w-sm"
