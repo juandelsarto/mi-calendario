@@ -4,7 +4,7 @@ Calendario familiar para imprimir, con los feriados oficiales de Argentina y las
 
 > Todos los datos son ficticios. Es una demo sin backend: los datos de los perfiles y las preferencias se guardan solo en el navegador (`localStorage`).
 
-Demo: `https://mi-calendario.vercel.app/` (se confirma con el primer deploy).
+Demo: https://mi-calendario-lake.vercel.app/
 
 ## Contexto
 
@@ -79,12 +79,10 @@ El CI (`.github/workflows/ci.yml`) corre lint, formato, tipos, tests unitarios y
 
 ## Estado y backlog
 
-v1.3 construida: calendario en pantalla, personalización, impresión A4 y Agenda, feriados con revalidación, modo embebido y CSP. Falta publicarla y verificarla en producción.
+v1.3 construida: calendario en pantalla, personalización, impresión A4 y Agenda, feriados con revalidación, modo embebido y CSP. Publicada y verificada en producción (headers y `verify:embed`).
 
 Pendiente:
 
-- Primer deploy en Vercel y confirmar la URL de la demo.
-- `pnpm verify:embed` contra el deploy de producción.
 - QA de impresión en Safari (los tests no verifican el PDF real; ver [`docs/decisions/printing.md`](docs/decisions/printing.md)).
 - Tooltip "Datos de ejemplo" en pantallas táctiles, donde no hay hover.
 - Leyenda del modo vitrina.
