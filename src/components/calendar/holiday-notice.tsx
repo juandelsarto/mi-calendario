@@ -40,9 +40,9 @@ export function HolidayNotice({ state, enabled, onRetry }: HolidayNoticeProps) {
   }
 
   return (
-    <div role="status" className="shrink-0 px-3 md:px-5">
+    <div role="status" className="shrink-0 px-3 md:px-6">
       {message ? (
-        <p className="flex flex-wrap items-center gap-2 py-1 text-sm text-muted-foreground">
+        <p className="flex flex-wrap items-center gap-2 py-1.5 text-sm text-surround-muted">
           <span>{message}</span>
           {canRetry ? (
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>

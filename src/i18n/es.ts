@@ -109,6 +109,7 @@ export const es = {
     resetTitle: "¿Restablecer la demo?",
     resetDescription: "Vuelve a los titulares y colores de ejemplo",
     resetConfirm: "Restablecer",
+    resetHint: "Vuelve a la familia de ejemplo.",
   },
   print: {
     footer: "Mi calendario · feriados oficiales: ArgentinaDatos",

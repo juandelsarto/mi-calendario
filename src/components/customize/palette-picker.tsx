@@ -1,7 +1,7 @@
+import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { useId } from "react";
 
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   CELL_BACKGROUND,
   PALETTES,
@@ -9,15 +9,18 @@ import {
   type PaletteId,
 } from "@/domain/contrast";
 import { es } from "@/i18n/es";
+import { cn } from "@/lib/utils";
 import {
   COLOR_KEYS,
   isCustomPalette,
   resolveColors,
+  type CalendarColors,
   type ColorKey,
 } from "@/state/calendar-colors";
 import type { OwnerPrefs } from "@/state/preferences";
 
 import { FieldGroup } from "./field-group";
+import { SelectedCheck } from "./selected-check";
 
 interface PalettePickerProps {
   prefs: Pick<OwnerPrefs, "palette" | "colors">;
@@ -28,22 +31,44 @@ const CUSTOM = "custom";
 /** Colors drawn over the white cell background that must stay visible (3:1). */
 const CONTRAST_CHECKED: readonly ColorKey[] = ["primary", "accent"];
 
-function Swatches({ colors }: { colors: readonly string[] }) {
+/**
+ * Share of the printed month each color covers, roughly: the primary carries
+ * the title and the range bars, the fill (secondary) the header row and the
+ * weekends, the accent only the holidays.
+ */
+export const PALETTE_BAR_SEGMENTS: readonly { key: ColorKey; share: number }[] =
+  [
+    { key: "primary", share: 30 },
+    { key: "secondary", share: 55 },
+    { key: "accent", share: 15 },
+  ];
+
+/** One proportional bar per palette instead of equal squares. */
+export function PaletteBar({ colors }: { colors: CalendarColors }) {
   return (
     <span
       aria-hidden="true"
-      className="flex shrink-0 overflow-hidden rounded-sm border border-border"
+      data-testid="palette-bar"
+      className="flex h-6 overflow-hidden rounded-md ring-1 ring-foreground/10 ring-inset"
     >
-      {colors.map((color) => (
+      {PALETTE_BAR_SEGMENTS.map(({ key, share }) => (
         <span
-          key={color}
-          className="size-5"
-          style={{ backgroundColor: color }}
+          key={key}
+          data-color={key}
+          className="h-full"
+          style={{
+            flexGrow: share,
+            flexBasis: 0,
+            backgroundColor: colors[key],
+          }}
         />
       ))}
     </span>
   );
 }
+
+const OPTION_CLASSES =
+  "group/option relative flex min-w-0 cursor-pointer flex-col gap-2 rounded-xl border-[1.5px] border-border bg-card p-2 text-left text-xs font-semibold text-label shadow-control transition-[border-color,box-shadow] duration-150 ease-out outline-none hover:border-input focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:border-foreground data-[state=checked]:text-foreground data-[state=checked]:ring-1 data-[state=checked]:ring-foreground";
 
 export function PalettePicker({ prefs, onChange }: PalettePickerProps) {
   const prefix = useId();
@@ -68,43 +93,39 @@ export function PalettePicker({ prefs, onChange }: PalettePickerProps) {
     <FieldGroup legend={es.customize.palette}>
       {(legendId) => (
         <>
-          <RadioGroup
+          <RadioGroupPrimitive.Root
             aria-labelledby={legendId}
             value={selectValue}
             onValueChange={handleSelect}
-            className="grid grid-cols-2 gap-2"
+            className="grid grid-cols-2 gap-2.5"
           >
             {PALETTES.map((palette) => (
-              <div key={palette.id} className="flex items-center gap-2">
-                <RadioGroupItem
-                  id={`${prefix}-${palette.id}`}
-                  value={palette.id}
-                />
-                <Label htmlFor={`${prefix}-${palette.id}`} className="gap-2">
-                  <Swatches
-                    colors={[
-                      palette.primary,
-                      palette.secondary,
-                      palette.accent,
-                    ]}
-                  />
+              <RadioGroupPrimitive.Item
+                key={palette.id}
+                value={palette.id}
+                className={OPTION_CLASSES}
+              >
+                <PaletteBar colors={palette} />
+                <span className="truncate">
                   {es.customize.paletteOptions[palette.id]}
-                </Label>
-              </div>
+                </span>
+                {selectValue === palette.id ? <SelectedCheck /> : null}
+              </RadioGroupPrimitive.Item>
             ))}
-            <div className="col-span-2 flex items-center gap-2">
-              <RadioGroupItem id={`${prefix}-${CUSTOM}`} value={CUSTOM} />
-              <Label htmlFor={`${prefix}-${CUSTOM}`} className="gap-2">
-                <Swatches
-                  colors={[current.primary, current.secondary, current.accent]}
-                />
+            <RadioGroupPrimitive.Item
+              value={CUSTOM}
+              className={cn(OPTION_CLASSES, "col-span-2")}
+            >
+              <PaletteBar colors={current} />
+              <span className="truncate">
                 {es.customize.paletteOptions.custom}
-              </Label>
-            </div>
-          </RadioGroup>
+              </span>
+              {custom ? <SelectedCheck /> : null}
+            </RadioGroupPrimitive.Item>
+          </RadioGroupPrimitive.Root>
 
           {custom ? (
-            <div className="mt-1 flex flex-col gap-3 rounded-md border border-border p-3">
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
               {COLOR_KEYS.map((key) => {
                 const low =
                   CONTRAST_CHECKED.includes(key) &&
@@ -123,7 +144,7 @@ export function PalettePicker({ prefs, onChange }: PalettePickerProps) {
                         aria-describedby={
                           low ? `${prefix}-warning-${key}` : undefined
                         }
-                        className="h-9 w-14 cursor-pointer rounded-md border border-input bg-card p-0.5 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                        className="h-9 w-14 cursor-pointer rounded-lg border-[1.5px] border-input bg-card p-0.5 shadow-control outline-none hover:border-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                       />
                     </div>
                     {low ? (

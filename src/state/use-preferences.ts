@@ -9,6 +9,7 @@ import {
   type AppState,
   type NormalizeContext,
   type OwnerPrefs,
+  withStableParts,
 } from "./preferences";
 import { parseShareHash } from "./share-link";
 import {
@@ -106,7 +107,12 @@ export function usePreferences(
     (patch: Partial<OwnerPrefs>) => {
       setState((current) => {
         const base = prefsFor(current, current.activeOwner, ctx);
-        const next = normalizeOwnerPrefs({ ...base, ...patch }, ctx, base);
+        const next = withStableParts(
+          normalizeOwnerPrefs({ ...base, ...patch }, ctx, base),
+          base,
+        );
+        // Same value (e.g. the picker reported the color it already had): no re-render.
+        if (next === base) return current;
         return {
           ...current,
           general: { language: next.language, weekStart: next.weekStart },
@@ -123,9 +129,15 @@ export function usePreferences(
     setState(defaultState(ctx));
   }, [ctx, saver, storage]);
 
+  // Stable between renders: defaults built on the fly would be a new object every time.
+  const prefs = useMemo(
+    () => prefsFor(state, state.activeOwner, ctx),
+    [state, ctx],
+  );
+
   return {
     activeOwner: state.activeOwner,
-    prefs: prefsFor(state, state.activeOwner, ctx),
+    prefs,
     state,
     printRequested: initial.print,
     setActiveOwner,

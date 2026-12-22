@@ -1,3 +1,5 @@
+import { memo, type CSSProperties } from "react";
+
 import type { Month as MonthNumber } from "@/domain/dates";
 import type { WeekStart } from "@/domain/grid";
 import type { MonthView } from "@/domain/merge";
@@ -7,7 +9,7 @@ import { es, format } from "@/i18n/es";
 import type { BackgroundId } from "@/state/backgrounds";
 import type { Language } from "@/state/preferences";
 
-import { DayCell } from "./day-cell";
+import { DayCell, type MonthVariant } from "./day-cell";
 import { DATE_ICONS, HOLIDAY_ICONS } from "./icons";
 
 interface MonthProps {
@@ -22,11 +24,86 @@ interface MonthProps {
   datesReady: boolean;
 }
 
+interface MonthGridProps {
+  title: string;
+  weeks: MonthView;
+  language: Language;
+  weekStart: WeekStart;
+  background: BackgroundId;
+  variant: MonthVariant;
+}
+
+/**
+ * The month as a table laid out with CSS grid (styles/month.css): only the weeks
+ * that hold days of the month, every row the same height. Explicit ARIA roles keep
+ * the table semantics that a non-table `display` would otherwise drop.
+ */
+function MonthGrid({
+  title,
+  weeks,
+  language,
+  weekStart,
+  background,
+  variant,
+}: MonthGridProps) {
+  const names = weekdayNames(language, weekStart);
+  return (
+    <>
+      {/* The visible title is a real heading (h1 > h2 > h3); the caption names the table. */}
+      <h2 className="month-title font-display">{title}</h2>
+      <table
+        role="table"
+        className="month"
+        data-variant={variant}
+        style={{ "--month-rows": weeks.length } as CSSProperties}
+      >
+        <caption className="sr-only">{title}</caption>
+        {/* Explicit roles: display: grid would otherwise drop the table semantics in some browsers. */}
+        {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
+        <thead role="rowgroup" className="month-head">
+          <tr role="row" className="month-row">
+            {names.map((name) => (
+              <th
+                key={name.long}
+                role="columnheader"
+                scope="col"
+                className="month-weekday"
+              >
+                <abbr title={name.long}>{name.short}</abbr>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        {/* eslint-disable-next-line jsx-a11y/no-redundant-roles */}
+        <tbody role="rowgroup" className="month-body">
+          {weeks.map((week) => (
+            <tr
+              key={`${week[0]?.month}-${week[0]?.day}`}
+              role="row"
+              className="month-row"
+            >
+              {week.map((cell) => (
+                <DayCell
+                  key={`${cell.month}-${cell.day}`}
+                  cell={cell}
+                  background={background}
+                  weekStart={weekStart}
+                  variant={variant}
+                />
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
 function dayRange(startDay: number, endDay: number): string {
   return startDay === endDay ? String(startDay) : `${startDay}–${endDay}`;
 }
 
-export function Month({
+function Month({
   year,
   month,
   weeks,
@@ -36,48 +113,21 @@ export function Month({
   ownerName,
   datesReady,
 }: MonthProps) {
-  const names = weekdayNames(language, weekStart);
   const entries = monthEntries(weeks);
   const hasDates = weeks.some((week) =>
     week.some((cell) => cell.inMonth && cell.dates.length > 0),
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-3">
-      <table className="min-h-72 w-full flex-1 table-fixed border-collapse">
-        <caption className="pb-2 text-left text-2xl font-bold text-calendar-primary">
-          {monthName(language, year, month)} {year}
-        </caption>
-        <thead>
-          <tr>
-            {names.map((name) => (
-              <th
-                key={name.long}
-                scope="col"
-                className="border border-border bg-calendar-secondary px-1 py-1.5 text-xs font-semibold text-calendar-secondary-foreground"
-              >
-                <abbr title={name.long} className="no-underline">
-                  {name.short}
-                </abbr>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {weeks.map((week) => (
-            <tr key={`${week[0]?.month}-${week[0]?.day}`}>
-              {week.map((cell) => (
-                <DayCell
-                  key={`${cell.month}-${cell.day}`}
-                  cell={cell}
-                  background={background}
-                  weekStart={weekStart}
-                />
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="@container/month flex flex-1 flex-col gap-3">
+      <MonthGrid
+        title={`${monthName(language, year, month)} ${year}`}
+        weeks={weeks}
+        language={language}
+        weekStart={weekStart}
+        background={background}
+        variant="screen"
+      />
 
       {datesReady && !hasDates ? (
         <p className="text-sm text-muted-foreground">
@@ -87,7 +137,7 @@ export function Month({
 
       {entries.length > 0 ? (
         <section
-          className="@lg:hidden"
+          className="@min-[30rem]/month:hidden"
           aria-label={es.calendar.monthDatesTitle}
         >
           <h3 className="mb-1 text-sm font-semibold">
@@ -132,3 +182,11 @@ export function Month({
     </div>
   );
 }
+
+/** Memoized: re-renders only when its props change (see withStableParts). */
+const MemoMonthGrid = memo(MonthGrid);
+export { MemoMonthGrid as MonthGrid };
+
+/** Memoized: re-renders only when its props change (see withStableParts). */
+const MemoMonth = memo(Month);
+export { MemoMonth as Month };

@@ -1,13 +1,22 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/nunito-sans";
+@import "@fontsource-variable/figtree/wght.css";
+@import "@fontsource-variable/bricolage-grotesque/wdth.css";
 @import "./styles/print.css";
+
+/*
+ * Light theme only. The shadcn components ship `dark:` utilities; scope them to
+ * an explicit .dark class (never set) so an OS dark preference cannot restyle
+ * the controls and make them look disabled.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * Design tokens, three tiers:
  *   1. palette  (--palette-*)    raw values, never used directly in components
  *   2. semantic (--background…)  UI roles, mapped to Tailwind utilities below
  *   3. calendar (--calendar-*)   colors the user can customize at runtime
+ *   4. surround (--surround-*)   dark chrome around the preview, derived from tier 3
  * Light theme only: the calendar is meant for paper.
  */
 
@@ -15,40 +24,69 @@
   :root {
     color-scheme: light;
 
-    /* 1. Palette */
+    /* 1. Palette: warm paper, tomato and mustard ("kitchen table") */
     --palette-white: #ffffff;
-    --palette-ink-50: #f7f9fb;
-    --palette-ink-100: #eef2f6;
-    --palette-ink-200: #d9e0e7;
-    --palette-ink-400: #778594;
-    --palette-ink-600: #526070;
+    --palette-oat-50: #fffdf8;
+    --palette-oat-100: #f6efe3;
+    --palette-oat-150: #f1e8d8;
+    --palette-oat-200: #ede3d2;
+    --palette-oat-300: #e4d8c4;
+    --palette-oat-500: #9a8668;
+    --palette-cocoa-600: #6b5c4c;
+    --palette-cocoa-700: #4a3d31;
+    --palette-cocoa-900: #2a2019;
+    --palette-tomato-700: #b8402a;
+    --palette-tomato-800: #9e3522;
+    --palette-mustard-100: #fbefc9;
+    --palette-mustard-300: #ebcb7a;
+    --palette-mustard-400: #e8b23a;
+    --palette-mustard-900: #6a4a06;
+    --palette-red-700: #b42318;
+    /* Calendar defaults (the "Océano" palette); ink-900 mirrors TEXT_DARK in src/domain/contrast.ts */
     --palette-ink-900: #14202b;
     --palette-blue-100: #dbe8f5;
     --palette-blue-700: #1f4e79;
-    --palette-blue-800: #173b5c;
     --palette-orange-700: #c2410c;
-    --palette-red-700: #b42318;
 
-    /* 2. Semantic UI roles */
-    --background: var(--palette-ink-50);
-    --foreground: var(--palette-ink-900);
+    /* 2. Semantic UI roles (the app chrome; the grid colors live in tier 3) */
+    --background: var(--palette-oat-100);
+    --foreground: var(--palette-cocoa-900);
+    --surface: var(--palette-oat-50);
     --card: var(--palette-white);
-    --card-foreground: var(--palette-ink-900);
-    --popover: var(--palette-white);
-    --popover-foreground: var(--palette-ink-900);
-    --primary: var(--palette-blue-700);
+    --card-foreground: var(--palette-cocoa-900);
+    --popover: var(--palette-oat-50);
+    --popover-foreground: var(--palette-cocoa-900);
+    --primary: var(--palette-tomato-700);
+    --primary-hover: var(--palette-tomato-800);
     --primary-foreground: var(--palette-white);
-    --secondary: var(--palette-ink-100);
-    --secondary-foreground: var(--palette-ink-900);
-    --muted: var(--palette-ink-100);
-    --muted-foreground: var(--palette-ink-600);
-    --accent: var(--palette-blue-100);
-    --accent-foreground: var(--palette-blue-800);
+    --secondary: var(--palette-oat-150);
+    --secondary-foreground: var(--palette-cocoa-900);
+    --muted: var(--palette-oat-150);
+    --muted-foreground: var(--palette-cocoa-600);
+    --label: var(--palette-cocoa-700);
+    --accent: var(--palette-oat-150);
+    --accent-foreground: var(--palette-cocoa-900);
+    --highlight: var(--palette-mustard-400);
+    --badge: var(--palette-mustard-100);
+    --badge-border: var(--palette-mustard-300);
+    --badge-foreground: var(--palette-mustard-900);
     --destructive: var(--palette-red-700);
-    --border: var(--palette-ink-200);
-    --input: var(--palette-ink-400);
-    --ring: var(--palette-blue-700);
+    --border: var(--palette-oat-300);
+    --divider: var(--palette-oat-200);
+    --input: var(--palette-oat-500);
+    --track: var(--palette-oat-150);
+    /* Focus rings are drawn at 50% alpha: a dark base keeps them above 3:1 on every surface. */
+    --ring: var(--palette-cocoa-900);
     --radius: 0.625rem;
+
+    /* Warm, offset shadows for the chrome */
+    --elevation-control: 0 1px 2px rgb(60 40 20 / 0.08);
+    --elevation-primary:
+      inset 0 1px 0 rgb(255 255 255 / 0.25), 0 2px 6px rgb(158 53 34 / 0.3);
+    --elevation-raised: 0 4px 10px rgb(60 40 20 / 0.1);
+    --elevation-paper:
+      0 1px 2px rgb(60 40 20 / 0.08), 0 8px 24px rgb(60 40 20 / 0.08);
+    --elevation-sheet: -12px 0 40px rgb(42 32 25 / 0.18);
 
     /* 3. Calendar colors (overridden at runtime by the customization panel) */
     --calendar-primary: var(--palette-blue-700);
@@ -58,8 +96,41 @@
     --calendar-primary-foreground: var(--palette-white);
     --calendar-secondary-foreground: var(--palette-ink-900);
     --calendar-accent-foreground: var(--palette-white);
-    /* Soft white layer over the decorative cell backgrounds so text keeps AA contrast */
-    --calendar-veil: color-mix(in srgb, var(--card) 82%, transparent);
+
+    /*
+     * 4. Surround: the dark chrome around the paper preview (page, header, month
+     * rail, legend). Derived at runtime from the palette by surroundStyleVars()
+     * in src/state/calendar-colors.ts; these defaults are the "Océano" values.
+     * The customize sheet and dialogs are portaled out of it and keep tier 2.
+     */
+    --surround: #0d2338;
+    --surround-raised: #182e44;
+    --surround-border: #354a5f;
+    --surround-foreground: #eff6fe;
+    --surround-muted: #bbc9d8;
+    --surround-mark: #9bcdff;
+    --surround-primary: #ff9d7e;
+    --surround-primary-hover: #ffc0ac;
+    --surround-primary-foreground: #0d2338;
+    --elevation-paper-on-dark:
+      0 2px 4px rgb(0 0 0 / 0.25), 0 14px 36px rgb(0 0 0 / 0.35);
+  }
+
+  /*
+   * Inside the surround the primary action and the focus ring switch to tones
+   * that read on dark. Light controls (outline buttons, selects) keep tier 2.
+   */
+  .surround {
+    --primary: var(--surround-primary);
+    --primary-hover: var(--surround-primary-hover);
+    --primary-foreground: var(--surround-primary-foreground);
+    --ring: var(--surround-foreground);
+    --elevation-primary:
+      inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 8px rgb(0 0 0 / 0.35);
+    background-color: var(--surround);
+    color: var(--surround-foreground);
+    accent-color: var(--surround-primary);
+    scrollbar-color: var(--surround-border) transparent;
   }
 
   * {
@@ -67,11 +138,19 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
 
   html {
     @apply font-sans;
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+    scrollbar-color: var(--input) transparent;
+  }
+
+  ::selection {
+    background-color: var(--palette-mustard-100);
+    color: var(--palette-cocoa-900);
   }
 
   /*
@@ -89,26 +168,35 @@
 }
 
 @theme inline {
-  --font-sans: "Nunito Sans Variable", system-ui, sans-serif;
-  --font-heading: var(--font-sans);
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque Variable", var(--font-sans);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-label: var(--label);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-badge: var(--badge);
+  --color-badge-border: var(--badge-border);
+  --color-badge-foreground: var(--badge-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-divider: var(--divider);
   --color-input: var(--input);
+  --color-track: var(--track);
   --color-ring: var(--ring);
 
   --color-calendar-primary: var(--calendar-primary);
@@ -118,10 +206,32 @@
   --color-calendar-secondary-foreground: var(--calendar-secondary-foreground);
   --color-calendar-accent-foreground: var(--calendar-accent-foreground);
 
+  --color-surround: var(--surround);
+  --color-surround-raised: var(--surround-raised);
+  --color-surround-border: var(--surround-border);
+  --color-surround-foreground: var(--surround-foreground);
+  --color-surround-muted: var(--surround-muted);
+  --color-surround-mark: var(--surround-mark);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
+
+  --shadow-control: var(--elevation-control);
+  --shadow-primary: var(--elevation-primary);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-paper: var(--elevation-paper);
+  --shadow-paper-on-dark: var(--elevation-paper-on-dark);
+  --shadow-sheet: var(--elevation-sheet);
+}
+
+/* Display lettering: Bricolage Grotesque, heavy and slightly condensed. */
+@utility font-display {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-stretch: 92%;
+  letter-spacing: -0.025em;
 }
 
 @media (prefers-reduced-motion: reduce) {

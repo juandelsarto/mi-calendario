@@ -13,3 +13,6 @@ coverage
 *.tsbuildinfo
 .vite
 .vercel
+
+# Impeccable critique snapshots (local only)
+.impeccable/

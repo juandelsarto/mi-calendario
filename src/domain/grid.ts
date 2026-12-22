@@ -28,22 +28,24 @@ export function leadingDays(
   return weekStart === "monday" ? (weekday + 6) % 7 : weekday;
 }
 
-/** Number of week rows: 5, or 6 when the month needs it (a short February is padded to 5). */
+/**
+ * Number of week rows the month actually touches: 4 to 6. No row is ever made
+ * only of days from the adjacent months.
+ */
 export function weekCount(
   year: number,
   month: Month,
   weekStart: WeekStart,
 ): number {
-  const needed = Math.ceil(
+  return Math.ceil(
     (leadingDays(year, month, weekStart) + daysInMonth(year, month)) / 7,
   );
-  return Math.max(5, needed);
 }
 
 /**
- * Builds the month as complete weeks of 7 cells: 5 rows, or 6 when the first
- * day and the length of the month require it. Cells from adjacent months are
- * flagged `inMonth: false`.
+ * Builds the month as complete weeks of 7 cells, one row per week that holds
+ * at least one day of the month (4 to 6 rows). Adjacent-month cells that fill
+ * the first and last weeks are flagged `inMonth: false`.
  */
 export function buildMonthGrid({
   year,

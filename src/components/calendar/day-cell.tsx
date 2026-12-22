@@ -1,6 +1,8 @@
-import { weekdayOf } from "@/domain/dates";
+import { memo, type CSSProperties } from "react";
+
 import type { WeekStart } from "@/domain/grid";
 import type { DayDate, MonthCell } from "@/domain/merge";
+import { cellLook, isSplitLayout } from "@/domain/month-style";
 import { showsRangeLabel, sortedByLane } from "@/domain/range-label";
 import { es } from "@/i18n/es";
 import { cn } from "@/lib/utils";
@@ -9,162 +11,170 @@ import type { BackgroundId } from "@/state/backgrounds";
 import { describeCell } from "./describe-cell";
 import { DATE_ICONS, HOLIDAY_ICONS } from "./icons";
 
+import "@/styles/month.css";
+
+/** "screen" adds the spoken description and the narrow dot mode; "print" is static. */
+export type MonthVariant = "screen" | "print";
+
 interface DayCellProps {
   cell: MonthCell;
   background: BackgroundId;
   weekStart: WeekStart;
+  variant: MonthVariant;
 }
 
-export function hasCelebration(cell: MonthCell): boolean {
-  return cell.dates.some(
-    (date) => date.type === "birthday" || date.type === "anniversary",
-  );
+/** Inline fill of a cell: fixed colors and the decorative background image. */
+function cellStyle(
+  look: ReturnType<typeof cellLook>,
+  background: BackgroundId,
+): CSSProperties | undefined {
+  const style: Record<string, string> = {};
+  if (look.fill) style["--mc-fill"] = look.fill;
+  if (look.ink) style["--mc-ink"] = look.ink;
+  if (background !== "plain") {
+    if (look.kind === "birthday") {
+      style["--mc-image"] = `url(/backgrounds/${background}.svg)`;
+    } else if (look.kind === "anniversary") {
+      style["--mc-image"] = "url(/backgrounds/hearts.svg)";
+    }
+  }
+  return Object.keys(style).length > 0 ? (style as CSSProperties) : undefined;
 }
-
-export function backgroundStyle(background: BackgroundId, veiled: boolean) {
-  if (!veiled || background === "plain") return undefined;
-  return {
-    backgroundImage: `linear-gradient(var(--calendar-veil), var(--calendar-veil)), url(/backgrounds/${background}.svg)`,
-    backgroundSize: "auto, 96px",
-  };
-}
-
-const RANGE_CLASSES: Record<DayDate["position"], string> = {
-  single: "",
-  start: "-mr-1 rounded-r-none @lg:-mr-1.5",
-  middle: "-mx-1 rounded-none @lg:-mx-1.5",
-  end: "-ml-1 rounded-l-none @lg:-ml-1.5",
-};
-
-/*
- * Entry text inside a cell: the icon sits inline before the text so wrapped lines
- * use the full cell width; words wrap normally (hyphenated with the es dictionary)
- * and are only split when a single word cannot fit; at most 4 lines, full text in title.
- */
-const ENTRY_TEXT_CLASSES =
-  "line-clamp-4 text-xs leading-tight [overflow-wrap:break-word] hyphens-auto";
-const ENTRY_ICON_CLASSES = "mr-1 inline-block size-3 align-[-1px]";
 
 function DateDot({ date }: { date: DayDate }) {
   return (
     <span
       className={cn(
-        "size-2 shrink-0 bg-calendar-primary",
-        date.type === "birthday" && "rounded-full",
-        date.type === "anniversary" && "rotate-45 rounded-[1px]",
-        date.type === "special" &&
-          "rounded-full border-2 border-calendar-primary bg-transparent",
+        "mc-dot",
+        date.type === "anniversary" && "mc-dot-diamond",
+        date.type === "special" && "mc-dot-ring",
       )}
     />
   );
 }
 
-export function DayCell({ cell, background, weekStart }: DayCellProps) {
-  if (!cell.inMonth) {
+function DayCell({ cell, background, weekStart, variant }: DayCellProps) {
+  const look = cellLook(cell);
+
+  if (look.kind === "outside") {
     return (
-      <td className="border border-border p-1 align-top text-xs text-muted-foreground @lg:p-1.5">
-        <span aria-hidden="true">{cell.day}</span>
+      // Explicit role: the grid layout would otherwise drop the cell semantics.
+      // eslint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role
+      <td role="cell" className="mc" data-kind="outside">
+        <span aria-hidden="true" className="mc-day">
+          {cell.day}
+        </span>
       </td>
     );
   }
 
-  const weekday = weekdayOf(cell.year, cell.month, cell.day);
-  const isWeekend = weekday === 0 || weekday === 6;
-  const veiled = hasCelebration(cell) && background !== "plain";
-  const isHoliday = cell.holidays.length > 0;
+  const lanes = sortedByLane(cell.dates);
+  const ranges = lanes.filter((date) => date.position !== "single");
+  const singles = lanes.filter((date) => date.position === "single");
+  const split = isSplitLayout(look.kind) && ranges.length === 0;
 
   return (
     <td
-      className={cn(
-        "relative border border-border p-1 align-top @lg:p-1.5",
-        isWeekend && "bg-calendar-secondary text-calendar-secondary-foreground",
-        veiled && "text-foreground",
-      )}
-      style={backgroundStyle(background, veiled)}
+      // eslint-disable-next-line jsx-a11y/no-interactive-element-to-noninteractive-role
+      role="cell"
+      className="mc"
+      data-kind={look.kind}
+      data-holiday={look.holidayType}
+      data-split={split ? "" : undefined}
+      style={cellStyle(look, background)}
     >
-      <span className="sr-only" lang="es">
-        {describeCell(cell)}
-      </span>
-      <div aria-hidden="true" className="flex h-full flex-col gap-1">
-        <span
-          className={cn(
-            "inline-flex min-w-6 items-center justify-center self-start rounded-full px-1 text-sm leading-6 font-semibold",
-            isHoliday && "bg-calendar-accent text-calendar-accent-foreground",
-          )}
-        >
-          {cell.day}
+      {variant === "screen" ? (
+        <span className="sr-only" lang="es">
+          {describeCell(cell)}
         </span>
+      ) : null}
+      <div aria-hidden="true" className="mc-body">
+        <span className="mc-day">{cell.day}</span>
 
-        <div className="flex flex-wrap gap-1 @lg:hidden">
-          {cell.holidays.map((holiday) => (
-            <span
-              key={`h-${holiday.name}`}
-              className="size-2 shrink-0 rounded-full bg-calendar-accent"
-            />
-          ))}
-          {cell.dates.map((date) => (
-            <DateDot key={date.id} date={date} />
-          ))}
-        </div>
+        {variant === "screen" ? (
+          <span className="mc-dots">
+            {cell.holidays.map((holiday) => (
+              <span
+                key={`h-${holiday.name}`}
+                className="mc-dot mc-dot-square"
+              />
+            ))}
+            {cell.dates.map((date) => (
+              <DateDot key={date.id} date={date} />
+            ))}
+          </span>
+        ) : null}
 
-        <ul lang="es" className="hidden flex-col gap-0.5 @lg:flex">
-          {cell.holidays.map((holiday) => {
-            const Icon = HOLIDAY_ICONS[holiday.type];
-            return (
-              <li
-                key={`${holiday.name}-${holiday.type}`}
-                title={`${holiday.name} (${es.holidayTypes[holiday.type]})`}
-                className={ENTRY_TEXT_CLASSES + " font-semibold"}
-              >
-                <Icon
-                  className={ENTRY_ICON_CLASSES + " text-calendar-accent"}
-                />
-                {holiday.name}
-              </li>
-            );
-          })}
-          {sortedByLane(cell.dates).map((date) => {
-            const Icon = DATE_ICONS[date.type];
-            const isRange = date.position !== "single";
-            const showLabel = showsRangeLabel({
-              year: cell.year,
-              month: cell.month,
-              day: cell.day,
-              position: date.position,
-              weekStart,
-            });
-            return (
-              <li
-                key={date.id}
-                title={`${date.name} (${es.dateTypes[date.type]})`}
-                className={cn(
-                  ENTRY_TEXT_CLASSES,
-                  "rounded-sm px-1 py-0.5",
-                  isRange
-                    ? "bg-calendar-primary text-calendar-primary-foreground"
-                    : "",
-                  // Ranges take the first slots, right under the day number.
-                  isRange && "order-first",
-                  !showLabel && "min-h-5",
-                  RANGE_CLASSES[date.position],
-                )}
-              >
-                {showLabel ? (
-                  <>
-                    <Icon
-                      className={cn(
-                        ENTRY_ICON_CLASSES,
-                        !isRange && "text-calendar-primary",
-                      )}
-                    />
+        {ranges.length > 0 ? (
+          <ul lang="es" className="mc-ranges">
+            {ranges.map((date) => {
+              const Icon = DATE_ICONS[date.type];
+              const showLabel = showsRangeLabel({
+                year: cell.year,
+                month: cell.month,
+                day: cell.day,
+                position: date.position,
+                weekStart,
+              });
+              return (
+                <li
+                  key={date.id}
+                  title={`${date.name} (${es.dateTypes[date.type]})`}
+                  className="mc-range"
+                  data-position={date.position}
+                >
+                  {showLabel ? (
+                    <span className="mc-text">
+                      <Icon className="mc-icon" />
+                      {date.name}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+
+        {cell.holidays.length + singles.length > 0 ? (
+          <ul lang="es" className="mc-notes">
+            {cell.holidays.map((holiday) => {
+              const Icon = HOLIDAY_ICONS[holiday.type];
+              return (
+                <li
+                  key={`${holiday.name}-${holiday.type}`}
+                  title={`${holiday.name} (${es.holidayTypes[holiday.type]})`}
+                  className="mc-note mc-note-holiday"
+                >
+                  <span className="mc-text">
+                    <Icon className="mc-icon" />
+                    {holiday.name}
+                  </span>
+                </li>
+              );
+            })}
+            {singles.map((date) => {
+              const Icon = DATE_ICONS[date.type];
+              return (
+                <li
+                  key={date.id}
+                  title={`${date.name} (${es.dateTypes[date.type]})`}
+                  className="mc-note"
+                  data-type={date.type}
+                >
+                  <span className="mc-text">
+                    <Icon className="mc-icon" />
                     {date.name}
-                  </>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
       </div>
     </td>
   );
 }
+
+/** Memoized: re-renders only when its props change (see withStableParts). */
+const MemoDayCell = memo(DayCell);
+export { MemoDayCell as DayCell };

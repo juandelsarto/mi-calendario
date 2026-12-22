@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { HolidayNotice } from "@/components/calendar/holiday-notice";
@@ -14,7 +14,11 @@ import { useDataSource } from "@/data/data-source-provider";
 import { useHolidays } from "@/data/holidays/use-holidays";
 import { useEmbed } from "@/embed/embed-context";
 import { es } from "@/i18n/es";
-import { colorStyleVars, resolveColors } from "@/state/calendar-colors";
+import {
+  colorStyleVars,
+  resolveColors,
+  surroundStyleVars,
+} from "@/state/calendar-colors";
 import { buildShareUrl } from "@/state/share-link";
 import { getBrowserStorage } from "@/state/storage";
 import { usePreferences } from "@/state/use-preferences";
@@ -39,9 +43,13 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
     updatePrefs,
     reset,
   } = usePreferences(ownerIds, { currentYear: CURRENT_YEAR });
+  // The calendar follows the preferences at low priority: controls that fire
+  // continuously (the native color picker while dragging) stay responsive, and
+  // a newer value interrupts a calendar render that is still in progress.
+  const view = useDeferredValue(prefs);
   const [loaded, setLoaded] = useState<LoadedDates | null>(null);
   const [storageAvailable] = useState(() => getBrowserStorage() !== null);
-  const holidays = useHolidays(prefs.year);
+  const holidays = useHolidays(view.year);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,9 +69,18 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
     () => (datesReady ? (loaded?.dates ?? []) : []),
     [datesReady, loaded],
   );
-  const colorVars = colorStyleVars(resolveColors(prefs));
+  const { primary, secondary, accent } = resolveColors(view);
+  const colorVars = useMemo(
+    () => colorStyleVars({ primary, secondary, accent }),
+    [primary, secondary, accent],
+  );
+  // The chrome around the paper follows the same deferred palette.
+  const screenVars = useMemo(
+    () => ({ ...colorVars, ...surroundStyleVars({ primary, accent }) }),
+    [colorVars, primary, accent],
+  );
   const todayMonth = new Date().getMonth() + 1;
-  const initialMonth = prefs.year === CURRENT_YEAR ? todayMonth : 1;
+  const initialMonth = view.year === CURRENT_YEAR ? todayMonth : 1;
   const shared = { activeOwner, prefs };
 
   if (isCompact) {
@@ -85,7 +102,11 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
 
   return (
     <TooltipProvider>
-      <div className="flex h-dvh flex-col" style={colorVars} data-screen-only>
+      <div
+        className="surround flex h-dvh flex-col"
+        style={screenVars}
+        data-screen-only
+      >
         {printRequested ? <PrintBanner onPrint={() => window.print()} /> : null}
         <Header
           owners={owners}
@@ -110,7 +131,7 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
         {storageAvailable ? null : (
           <p
             role="status"
-            className="shrink-0 bg-muted px-3 py-1.5 text-sm md:px-5"
+            className="shrink-0 border-b border-surround-border bg-surround-raised px-3 py-1.5 text-sm text-surround-foreground md:px-5"
           >
             {es.storage.unavailable}
           </p>
@@ -118,38 +139,38 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
         <main className="flex min-h-0 flex-1 flex-col">
           <HolidayNotice
             state={holidays}
-            enabled={prefs.show.holidays}
+            enabled={view.show.holidays}
             onRetry={holidays.retry}
           />
           <CalendarView
-            year={prefs.year}
+            year={view.year}
             initialMonth={initialMonth}
-            language={prefs.language}
-            weekStart={prefs.weekStart}
-            background={prefs.background}
+            language={view.language}
+            weekStart={view.weekStart}
+            background={view.background}
             dates={dates}
             datesReady={datesReady}
             holidays={holidays.holidays}
-            show={prefs.show}
+            show={view.show}
             ownerName={ownerName}
           />
         </main>
         <Legend
-          show={prefs.show}
+          show={view.show}
           ownerKind={ownerKind}
           dataDate={holidays.dataDate}
           origin={holidays.origin}
         />
       </div>
       <PrintYear
-        year={prefs.year}
-        language={prefs.language}
-        weekStart={prefs.weekStart}
-        background={prefs.background}
-        format={prefs.format}
+        year={view.year}
+        language={view.language}
+        weekStart={view.weekStart}
+        background={view.background}
+        format={view.format}
         dates={dates}
         holidays={holidays.holidays}
-        show={prefs.show}
+        show={view.show}
         style={colorVars}
       />
     </TooltipProvider>
