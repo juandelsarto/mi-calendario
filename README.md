@@ -4,7 +4,7 @@ Calendario familiar para imprimir, con los feriados oficiales de Argentina y las
 
 > Todos los datos son ficticios. Es una demo sin backend: los datos de los perfiles y las preferencias se guardan solo en el navegador (`localStorage`).
 
-Demo: https://mi-calendario-lake.vercel.app/
+Demo: https://mi-calendario-personalizado.vercel.app/
 
 ## Contexto
 
