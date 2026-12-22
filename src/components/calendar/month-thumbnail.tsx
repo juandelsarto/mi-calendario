@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 import type { MonthView } from "@/domain/merge";
 import { cn } from "@/lib/utils";
 
@@ -6,11 +8,11 @@ interface MonthThumbnailProps {
 }
 
 /** Tiny decorative preview of a month: one small square per day, dots for holidays and dates. */
-export function MonthThumbnail({ weeks }: MonthThumbnailProps) {
+function MonthThumbnail({ weeks }: MonthThumbnailProps) {
   return (
     <span
       aria-hidden="true"
-      className="grid w-full grid-cols-7 gap-px rounded-sm border border-border bg-card p-0.5 md:p-1"
+      className="grid w-full grid-cols-7 gap-px rounded-md border border-border bg-card p-0.5 md:p-1"
     >
       {weeks.flat().map((cell) => {
         const isHoliday = cell.holidays.length > 0;
@@ -34,3 +36,7 @@ export function MonthThumbnail({ weeks }: MonthThumbnailProps) {
     </span>
   );
 }
+
+/** Memoized: re-renders only when its props change (see withStableParts). */
+const MemoMonthThumbnail = memo(MonthThumbnail);
+export { MemoMonthThumbnail as MonthThumbnail };

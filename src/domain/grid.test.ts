@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { daysInMonth } from "./dates";
-import { buildMonthGrid, weekCount, type WeekStart } from "./grid";
+import { buildMonthGrid, leadingDays, weekCount, type WeekStart } from "./grid";
 
 const starts: WeekStart[] = ["monday", "sunday"];
 
@@ -49,11 +49,19 @@ describe("buildMonthGrid", () => {
     expect(weekCount(2027, 5, "sunday")).toBe(6);
   });
 
-  it("pads a month that would fit in 4 rows up to 5", () => {
+  it("uses 4 rows when a 28-day February starts on the first weekday", () => {
     // Feb 2021 starts on Monday and has 28 days.
     const grid = buildMonthGrid({ year: 2021, month: 2, weekStart: "monday" });
-    expect(grid).toHaveLength(5);
-    expect(grid[4]?.every((cell) => !cell.inMonth)).toBe(true);
+    expect(grid).toHaveLength(4);
+    expect(grid.flat().every((cell) => cell.inMonth)).toBe(true);
+  });
+
+  it("never adds a row made only of adjacent-month days", () => {
+    // Feb 2026 starts on a Sunday: 4 rows with a Sunday week start, 5 with Monday.
+    expect(
+      buildMonthGrid({ year: 2026, month: 2, weekStart: "sunday" }),
+    ).toHaveLength(4);
+    expect(weekCount(2026, 2, "monday")).toBe(5);
   });
 
   it("flags trailing cells from the next month, rolling over the year", () => {
@@ -79,7 +87,17 @@ describe("buildMonthGrid", () => {
         fc.constantFrom(...starts),
         (year, month, weekStart) => {
           const grid = buildMonthGrid({ year, month, weekStart });
-          expect([5, 6]).toContain(grid.length);
+          expect(grid.length).toBe(
+            Math.ceil(
+              (leadingDays(year, month, weekStart) + daysInMonth(year, month)) /
+                7,
+            ),
+          );
+          expect([4, 5, 6]).toContain(grid.length);
+          // No row is entirely outside the month.
+          expect(grid.every((week) => week.some((cell) => cell.inMonth))).toBe(
+            true,
+          );
           expect(grid.every((week) => week.length === 7)).toBe(true);
           const inMonth = grid.flat().filter((cell) => cell.inMonth);
           expect(inMonth.map((cell) => cell.day)).toEqual(

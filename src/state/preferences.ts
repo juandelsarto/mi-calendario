@@ -202,6 +202,37 @@ export function normalizeOwnerPrefs(
   };
 }
 
+function shallowEqual(
+  a: Readonly<Record<string, unknown>>,
+  b: Readonly<Record<string, unknown>>,
+): boolean {
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.hasOwn(b, key) && a[key] === b[key])
+  );
+}
+
+/**
+ * `next` with the nested objects (`show`, `colors`) of `previous` reused when their
+ * content did not change, or `previous` itself when nothing changed. Keeping those
+ * references stable lets memoized views (the 12-month grid, the print tree) skip
+ * work when only an unrelated field changed, e.g. while dragging a color picker.
+ */
+export function withStableParts(
+  next: OwnerPrefs,
+  previous: OwnerPrefs,
+): OwnerPrefs {
+  const show = shallowEqual(next.show, previous.show)
+    ? previous.show
+    : next.show;
+  const colors = shallowEqual(next.colors, previous.colors)
+    ? previous.colors
+    : next.colors;
+  const stable = { ...next, show, colors };
+  return shallowEqual(stable, previous) ? previous : stable;
+}
+
 /** Turns anything (parsed JSON, migrated or not) into a valid AppState. Never throws. */
 export function normalizeState(raw: unknown, ctx: NormalizeContext): AppState {
   const base = defaultState(ctx);

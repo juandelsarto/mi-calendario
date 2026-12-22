@@ -7,6 +7,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -62,7 +63,7 @@ export function CustomizeSheet({
       <Tooltip>
         <TooltipTrigger asChild>
           <SheetTrigger asChild>
-            <Button type="button" className="max-md:w-9 max-md:px-0">
+            <Button type="button" className="max-md:size-11 max-md:px-0">
               <SlidersHorizontal aria-hidden="true" />
               <span className="sr-only md:not-sr-only">
                 {es.customize.title}
@@ -76,14 +77,28 @@ export function CustomizeSheet({
       </Tooltip>
       <SheetContent
         side={isWide ? "right" : "bottom"}
-        className="max-h-dvh gap-0 overflow-y-auto data-[side=bottom]:max-h-[85dvh] data-[side=right]:w-full data-[side=right]:sm:max-w-sm"
+        className="gap-0 data-[side=bottom]:max-h-[88dvh] data-[side=right]:w-full data-[side=right]:sm:max-w-md"
       >
-        <SheetHeader>
+        <SheetHeader className="pr-16">
           <SheetTitle>{es.customize.title}</SheetTitle>
           <SheetDescription>{es.customize.description}</SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-col gap-6 p-4 pt-0">
+        <div className="min-h-0 flex-1 divide-y divide-divider overflow-y-auto overscroll-contain px-5 sm:px-6">
+          <PalettePicker prefs={prefs} onChange={onChange} />
+          <BackgroundPicker
+            value={prefs.background}
+            onChange={(background) => onChange({ background })}
+          />
+          <ChoiceGroup
+            legend={es.customize.format}
+            value={prefs.format}
+            options={FORMATS.map((value) => ({
+              value,
+              label: es.customize.formatOptions[value],
+            }))}
+            onChange={(format) => onChange({ format })}
+          />
           <ChoiceGroup
             legend={es.customize.weekStart}
             value={prefs.weekStart}
@@ -102,24 +117,9 @@ export function CustomizeSheet({
             }))}
             onChange={(language) => onChange({ language })}
           />
-          <ChoiceGroup
-            legend={es.customize.format}
-            value={prefs.format}
-            options={FORMATS.map((value) => ({
-              value,
-              label: es.customize.formatOptions[value],
-            }))}
-            onChange={(format) => onChange({ format })}
-          />
-          <BackgroundPicker
-            value={prefs.background}
-            onChange={(background) => onChange({ background })}
-          />
-          <PalettePicker prefs={prefs} onChange={onChange} />
-
           <FieldGroup legend={es.customize.show}>
             {() => (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-3.5">
                 {showKeys.map((key) => (
                   <div
                     key={key}
@@ -140,14 +140,19 @@ export function CustomizeSheet({
               </div>
             )}
           </FieldGroup>
+        </div>
 
+        <SheetFooter className="mt-0 flex-row flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-background px-5 py-3.5 sm:px-6">
           <ResetDemo
             onConfirm={() => {
               onReset();
               setOpen(false);
             }}
           />
-        </div>
+          <p className="text-xs text-muted-foreground">
+            {es.customize.resetHint}
+          </p>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );

@@ -1,3 +1,5 @@
+import { RotateCcw } from "lucide-react";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,11 +18,13 @@ interface ResetDemoProps {
   onConfirm: () => void;
 }
 
+/** Footer action of the customize sheet; asks for confirmation before resetting. */
 export function ResetDemo({ onConfirm }: ResetDemoProps) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button type="button" variant="outline">
+          <RotateCcw aria-hidden="true" />
           {es.customize.resetButton}
         </Button>
       </AlertDialogTrigger>

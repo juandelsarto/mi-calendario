@@ -1,4 +1,5 @@
 import { PALETTES, getTextColor, type Palette } from "@/domain/contrast";
+import { monthColorVars } from "@/domain/month-style";
 
 import type { OwnerPrefs } from "./preferences";
 
@@ -27,7 +28,10 @@ export function resolveColors(
   };
 }
 
-/** Custom properties for the calendar root (`--calendar-*`). */
+/**
+ * Custom properties for the calendar root: the `--calendar-*` colors and the
+ * AA-safe text colors of the month grid (`--month-ink`, `--month-heading`).
+ */
 export function colorStyleVars(colors: CalendarColors): Record<string, string> {
   return {
     "--calendar-primary": colors.primary,
@@ -36,5 +40,6 @@ export function colorStyleVars(colors: CalendarColors): Record<string, string> {
     "--calendar-primary-foreground": getTextColor(colors.primary),
     "--calendar-secondary-foreground": getTextColor(colors.secondary),
     "--calendar-accent-foreground": getTextColor(colors.accent),
+    ...monthColorVars(colors),
   };
 }

@@ -53,111 +53,88 @@
     page-break-after: auto;
   }
 
-  .print-title {
-    margin: 0;
-    font-size: 20pt;
-    font-weight: 800;
-    line-height: 1.1;
-    color: var(--calendar-primary);
-  }
-
-  .print-table {
+  /*
+   * The month grid itself is styles/month.css (shared with the screen); only
+   * its sizes change here, in physical units.
+   */
+  .print-year .month {
+    --month-line: 0.8mm dashed var(--calendar-primary);
+    --month-pad: 1.2mm;
+    --month-row-min: 0;
     flex: 1 1 0;
-    min-height: 0;
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
   }
 
-  .print-weekday {
-    height: 6mm;
-    border: 0.3mm solid #778594;
-    background: var(--calendar-secondary);
-    color: var(--calendar-secondary-foreground);
-    font-size: 8pt;
-    font-weight: 700;
+  .print-year .month-title {
+    font-size: 20pt;
+    line-height: 1.1;
   }
 
-  .print-weekday abbr {
-    text-decoration: none;
+  .print-year .month-weekday {
+    padding: 0 0 1mm;
+    font-size: 9pt;
   }
 
-  .print-cell {
-    padding: 1mm;
-    border: 0.3mm solid #778594;
-    vertical-align: top;
-    overflow: hidden;
+  .print-year .mc-body {
+    gap: 0.8mm;
   }
 
-  .print-cell-outside {
-    background: #f7f9fb;
-  }
-
-  .print-day {
-    display: inline-block;
-    min-width: 5mm;
-    padding: 0 1mm;
-    border-radius: 3mm;
-    text-align: center;
+  .print-year .mc-day {
     font-size: 9pt;
     font-weight: 700;
   }
 
-  .print-cell-holiday .print-day {
-    background: var(--calendar-accent);
-    color: var(--calendar-accent-foreground);
-  }
-
-  .print-entries {
-    margin: 0.5mm 0 0;
-    padding: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .print-entry-range {
-    order: -1;
-  }
-
-  .print-entry {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.8mm;
-    margin-top: 0.6mm;
+  .print-year .mc-note {
     font-size: 7pt;
     line-height: 1.15;
-    overflow-wrap: anywhere;
   }
 
-  .print-entry-holiday {
-    font-weight: 700;
+  .print-year .mc[data-kind="birthday"] {
+    background-size: 70%;
   }
 
-  .print-entry-holiday .print-icon {
-    color: var(--calendar-accent);
+  .print-year .mc[data-kind="birthday"] .mc-note[data-type="birthday"] {
+    font-size: 8pt;
   }
 
-  .print-entry .print-icon {
-    color: var(--calendar-primary);
+  .print-year .mc[data-kind="anniversary"] {
+    background-size: 9mm;
   }
 
-  .print-entry-range {
-    padding: 0.3mm 0.8mm;
-    border-radius: 0.8mm;
-    background: var(--calendar-primary);
-    color: var(--calendar-primary-foreground);
+  .print-year .mc-range {
+    height: 3.6mm;
+    line-height: 3.6mm;
+    font-size: 6.5pt;
   }
 
-  .print-entry-range .print-icon {
-    color: inherit;
+  /* The pocket agenda (A5 portrait) has narrow columns: smaller still. */
+  .print-year[data-format="agenda"] .month {
+    --month-line: 0.6mm dashed var(--calendar-primary);
+    --month-pad: 0.8mm;
   }
 
-  .print-icon {
-    flex: none;
-    width: 2.6mm;
-    height: 2.6mm;
-    margin-top: 0.2mm;
+  .print-year[data-format="agenda"] .month-title {
+    font-size: 16pt;
+  }
+
+  .print-year[data-format="agenda"] .month-weekday {
+    font-size: 7pt;
+  }
+
+  .print-year[data-format="agenda"] .mc-day {
+    font-size: 7.5pt;
+  }
+
+  .print-year[data-format="agenda"] .mc-note,
+  .print-year[data-format="agenda"]
+    .mc[data-kind="birthday"]
+    .mc-note[data-type="birthday"] {
+    font-size: 5.5pt;
+  }
+
+  .print-year[data-format="agenda"] .mc-range {
+    height: 3mm;
+    line-height: 3mm;
+    font-size: 5.5pt;
   }
 
   .print-footer {

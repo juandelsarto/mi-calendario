@@ -14,9 +14,11 @@ test.beforeEach(async ({ page }) => {
 test("loads the calendar with the sample data badge and the month navigator", async ({
   page,
 }) => {
+  // Plain text with its explanation for screen readers, not a control.
+  await expect(page.getByText(es.header.sampleBadge)).toBeVisible();
   await expect(
     page.getByRole("button", { name: es.header.sampleBadge }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     page.getByRole("region", { name: es.calendar.regionLabel }),
   ).toBeVisible();

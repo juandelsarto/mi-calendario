@@ -51,11 +51,15 @@ export function Showcase({
   return (
     <div className="@container flex h-dvh flex-col gap-1 overflow-hidden bg-card px-2 py-1.5 @md:gap-2 @md:p-3">
       <div className="flex shrink-0 items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-sm font-bold text-primary @md:text-base">
+        <p className="min-w-0 truncate font-display text-sm text-foreground @md:text-lg">
           <span className="hidden @md:inline">{es.showcase.title} · </span>
           {monthLabel}
         </p>
-        <Button asChild size="sm" className="h-7 shrink-0 px-2.5 text-xs">
+        <Button
+          asChild
+          size="sm"
+          className="h-7 shrink-0 rounded-md px-2.5 text-xs"
+        >
           <a href={openHref} target="_blank" rel="noopener noreferrer">
             {es.showcase.open}
             <ExternalLink aria-hidden="true" />

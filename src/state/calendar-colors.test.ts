@@ -32,4 +32,16 @@ describe("calendar colors", () => {
     expect(vars["--calendar-primary-foreground"]).toBe("#ffffff");
     expect(vars["--calendar-secondary-foreground"]).toBe("#14202b");
   });
+
+  it("adds month text colors that stay AA even for a too-light primary", () => {
+    const vars = colorStyleVars({
+      primary: "#9ab0c8",
+      secondary: "#dbe8f5",
+      accent: "#c2410c",
+    });
+    expect(vars["--month-ink"]).toBe("#14202b");
+    expect(vars["--month-heading"]).toBe("#14202b");
+    const curated = colorStyleVars(PALETTES[0]!);
+    expect(curated["--month-ink"]).toBe(PALETTES[0]!.primary);
+  });
 });

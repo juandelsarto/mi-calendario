@@ -40,7 +40,7 @@ export function Legend({ show, ownerKind, dataDate, origin }: LegendProps) {
   return (
     <footer
       aria-label={es.legend.title}
-      className="relative shrink-0 border-t border-border bg-card px-3 py-0.5 text-xs text-muted-foreground md:px-5 md:py-2"
+      className="relative shrink-0 border-t border-border bg-surface px-3 py-0.5 text-xs text-muted-foreground md:px-6 md:py-2.5"
     >
       {/* Below md the references collapse behind a disclosure to leave room for the calendar. */}
       <button
@@ -51,7 +51,7 @@ export function Legend({ show, ownerKind, dataDate, origin }: LegendProps) {
         onKeyDown={(event) => {
           if (event.key === "Escape") setOpen(false);
         }}
-        className="flex min-h-8 w-full items-center gap-1 rounded-md text-left font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
+        className="flex min-h-9 w-full cursor-pointer items-center gap-1 rounded-md text-left font-semibold text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
       >
         {es.legend.title}
         {open ? (
@@ -64,15 +64,15 @@ export function Legend({ show, ownerKind, dataDate, origin }: LegendProps) {
         id={panelId}
         className={cn(
           open ? "block" : "hidden",
-          "max-md:absolute max-md:inset-x-0 max-md:bottom-full max-md:border-t max-md:border-border max-md:bg-card max-md:px-3 max-md:py-2 max-md:shadow-lg md:block",
+          "max-md:absolute max-md:inset-x-0 max-md:bottom-full max-md:border-t max-md:border-border max-md:bg-surface max-md:px-3 max-md:py-2.5 max-md:shadow-raised md:flex md:flex-wrap md:items-center md:gap-x-6 md:gap-y-1",
         )}
       >
-        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-foreground">
+        <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] text-foreground">
           {show.holidays
             ? holidayTypes.map((type) => {
                 const Icon = HOLIDAY_ICONS[type];
                 return (
-                  <li key={type} className="flex items-center gap-1">
+                  <li key={type} className="flex items-center gap-1.5">
                     <Icon
                       aria-hidden="true"
                       className="size-3.5 text-calendar-accent"
@@ -86,7 +86,7 @@ export function Legend({ show, ownerKind, dataDate, origin }: LegendProps) {
             ? dateTypes.map((type) => {
                 const Icon = DATE_ICONS[type];
                 return (
-                  <li key={type} className="flex items-center gap-1">
+                  <li key={type} className="flex items-center gap-1.5">
                     <Icon
                       aria-hidden="true"
                       className="size-3.5 text-calendar-primary"
@@ -97,7 +97,7 @@ export function Legend({ show, ownerKind, dataDate, origin }: LegendProps) {
               })
             : null}
           {show.special ? (
-            <li className="flex items-center gap-1">
+            <li className="flex items-center gap-1.5">
               <DATE_ICONS.special
                 aria-hidden="true"
                 className="size-3.5 text-calendar-primary"
@@ -106,7 +106,7 @@ export function Legend({ show, ownerKind, dataDate, origin }: LegendProps) {
             </li>
           ) : null}
         </ul>
-        <ul className="mt-1 flex flex-col gap-0.5">
+        <ul className="mt-1 flex flex-col gap-0.5 md:mt-0 md:ml-auto md:text-right">
           {!show.holidays ? <li>{es.legend.holidaysOff}</li> : null}
           {!show.birthdays && hasBirthdays ? (
             <li>{es.legend.birthdaysOff}</li>

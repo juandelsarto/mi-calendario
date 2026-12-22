@@ -1,0 +1,349 @@
+/*
+ * Month grid, restored from the original project's month style: white sheet,
+ * 3px dashed grid lines in the palette's primary color, a soft tint behind every
+ * day, fixed fills for holidays and anniversaries, the profile's artwork behind
+ * birthdays. Shared by the screen (data-variant="screen") and the print tree
+ * (data-variant="print"; sizes overridden in print.css).
+ *
+ * The month is a <table> laid out with CSS grid so every week row gets the same
+ * height; the explicit ARIA roles in the markup keep the table semantics.
+ *
+ * Color inputs (set on an ancestor):
+ *   --calendar-primary / --calendar-secondary / --calendar-primary-foreground
+ *   --month-ink      text on tinted days     (optional, falls back to primary)
+ *   --month-heading  text on white           (optional, falls back to primary)
+ * Per cell (inline): --mc-fill, --mc-ink, --mc-image.
+ */
+
+.month {
+  --month-line: 3px dashed var(--calendar-primary);
+  --month-pad: 5px;
+  --month-row-min: 5.75rem;
+  --month-tint: color-mix(in srgb, var(--calendar-secondary) 60%, #fff);
+  --month-heading-color: var(--month-heading, var(--calendar-primary));
+  --month-ink-color: var(--month-ink, var(--calendar-primary));
+
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  color: var(--month-ink-color);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.month * {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Sits right before the table (outside .month), so it reads the color inputs directly. */
+.month-title {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 38px;
+  line-height: 40px;
+  font-weight: 600;
+  color: var(--month-heading, var(--calendar-primary));
+  text-wrap: balance;
+}
+
+.month-head,
+.month-body {
+  display: grid;
+  min-height: 0;
+}
+
+.month-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 0;
+}
+
+.month-weekday {
+  padding: 0 0.25rem 0.375rem;
+  text-align: center;
+  text-transform: capitalize;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--month-heading-color);
+}
+
+.month-weekday abbr {
+  text-decoration: none;
+}
+
+/* The body draws top + left; each cell draws right + bottom: no doubled lines. */
+.month-body {
+  grid-template-rows: repeat(
+    var(--month-rows, 5),
+    minmax(var(--month-row-min), 1fr)
+  );
+  border-top: var(--month-line);
+  border-left: var(--month-line);
+}
+
+/* --- Cells --------------------------------------------------------------- */
+
+.mc {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--month-pad);
+  border-right: var(--month-line);
+  border-bottom: var(--month-line);
+  background-color: var(--month-tint);
+  color: var(--month-ink-color);
+  text-align: left;
+  vertical-align: top;
+}
+
+.mc[data-kind="outside"] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  background: #e6e8eb;
+  /* Adjacent-month days: muted, yet still 4.9:1 on the grey (the old 30% black was not AA). */
+  color: #5f6368;
+}
+
+.mc[data-kind="holiday"],
+.mc[data-kind="anniversary"] {
+  background-color: var(--mc-fill);
+  color: var(--mc-ink);
+}
+
+.mc[data-kind="anniversary"] {
+  background-image: var(--mc-image, none);
+  background-size: 44px;
+  background-repeat: repeat;
+}
+
+.mc[data-kind="special"] {
+  background-color: var(--calendar-primary);
+  color: var(--calendar-primary-foreground);
+}
+
+.mc[data-kind="birthday"] {
+  background-color: #fff;
+  background-image: var(--mc-image, none);
+  background-position: right bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+  color: var(--month-heading-color);
+}
+
+.mc-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    ". day"
+    "ranges ranges"
+    "notes notes";
+  align-content: start;
+  gap: 4px;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Holidays, birthdays and anniversaries: notes on the left, number on the right. */
+.mc[data-split] .mc-body {
+  grid-template-areas: "notes day";
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 6px;
+}
+
+.mc-day {
+  grid-area: day;
+  justify-self: end;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc[data-split] .mc-day {
+  font-weight: 700;
+}
+
+.mc-ranges,
+.mc-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mc-ranges {
+  grid-area: ranges;
+}
+
+.mc-notes {
+  grid-area: notes;
+  overflow: hidden;
+}
+
+.mc-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.mc[data-split] .mc-note,
+.mc-note-holiday {
+  font-weight: 700;
+}
+
+.mc[data-kind="birthday"] .mc-note[data-type="birthday"] {
+  font-size: 16px;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Text backing over the birthday artwork keeps the text at AA. */
+.mc[data-kind="birthday"] .mc-text,
+.mc[data-kind="birthday"] .mc-day {
+  padding: 0 2px;
+  background: rgb(255 255 255 / 0.82);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.mc-icon {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.25em;
+  vertical-align: -0.1em;
+}
+
+/*
+ * Multi-day dates: square bars that run into the neighbouring cells. One line
+ * of fixed height, so the bar stays level across the week; a long name is cut
+ * with an ellipsis (the full text is in the title and the spoken description).
+ */
+.mc-range {
+  overflow: hidden;
+  height: 1.25rem;
+  padding: 0 var(--month-pad);
+  background: var(--calendar-primary);
+  color: var(--calendar-primary-foreground);
+  font-size: 12px;
+  line-height: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mc-range[data-position="start"] {
+  margin-right: calc(var(--month-pad) * -1);
+}
+
+.mc-range[data-position="middle"] {
+  margin-inline: calc(var(--month-pad) * -1);
+}
+
+.mc-range[data-position="end"] {
+  margin-left: calc(var(--month-pad) * -1);
+}
+
+/* A bar on a primary-filled day keeps an edge so it stays visible. */
+.mc[data-kind="special"] .mc-range {
+  box-shadow: inset 0 0 0 1px var(--calendar-primary-foreground);
+}
+
+/* Dot mode (narrow screens only): markers instead of text. */
+.mc-dots {
+  display: none;
+}
+
+.mc-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+.mc-dot-square {
+  border-radius: 1px;
+}
+
+.mc-dot-diamond {
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.85);
+}
+
+.mc-dot-ring {
+  border: 2px solid currentColor;
+  background: transparent;
+}
+
+/*
+ * Queried on the month itself (`@container/month` in month.tsx), inside the paper
+ * card. 30rem here is the old 32rem threshold measured on the outer section,
+ * minus the card padding, so dot mode starts at the same screen width.
+ */
+@container month (width < 30rem) {
+  .month {
+    --month-line: 2px dashed var(--calendar-primary);
+    --month-pad: 3px;
+    --month-row-min: 3.25rem;
+  }
+
+  .month-title {
+    font-size: 24px;
+    line-height: 28px;
+  }
+
+  .month-weekday {
+    padding-inline: 0;
+    font-size: 11px;
+  }
+
+  .mc-day {
+    font-size: 13px;
+  }
+
+  .mc[data-kind="birthday"] {
+    background-size: 70%;
+  }
+
+  .mc-body,
+  .mc[data-split] .mc-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "day"
+      "dots";
+    grid-template-rows: auto;
+  }
+
+  .mc-dots {
+    grid-area: dots;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .mc-ranges,
+  .mc-notes {
+    display: none;
+  }
+}

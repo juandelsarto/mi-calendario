@@ -1,49 +1,53 @@
-import { useId } from "react";
+import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { es } from "@/i18n/es";
 import { BACKGROUND_IDS, type BackgroundId } from "@/state/backgrounds";
 
 import { FieldGroup } from "./field-group";
+import { SelectedCheck } from "./selected-check";
 
 interface BackgroundPickerProps {
   value: BackgroundId;
   onChange: (value: BackgroundId) => void;
 }
 
+/** Background options as preview cards showing the real pattern. */
 export function BackgroundPicker({ value, onChange }: BackgroundPickerProps) {
-  const prefix = useId();
   return (
     <FieldGroup
       legend={es.customize.background}
       hint={es.customize.backgroundHint}
     >
       {(legendId) => (
-        <RadioGroup
+        <RadioGroupPrimitive.Root
           aria-labelledby={legendId}
           value={value}
           onValueChange={(next) => onChange(next as BackgroundId)}
-          className="grid grid-cols-2 gap-2"
+          className="grid grid-cols-4 gap-2.5"
         >
           {BACKGROUND_IDS.map((id) => (
-            <div key={id} className="flex items-center gap-2">
-              <RadioGroupItem id={`${prefix}-${id}`} value={id} />
-              <Label htmlFor={`${prefix}-${id}`} className="gap-2">
-                <span
-                  aria-hidden="true"
-                  className="size-8 shrink-0 rounded-sm border border-border bg-card bg-cover"
-                  style={
-                    id === "plain"
-                      ? undefined
-                      : { backgroundImage: `url(/backgrounds/${id}.svg)` }
-                  }
-                />
+            <RadioGroupPrimitive.Item
+              key={id}
+              value={id}
+              className="group/option flex min-w-0 cursor-pointer flex-col items-stretch gap-1.5 rounded-lg text-center text-xs font-semibold text-label outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:text-foreground"
+            >
+              <span
+                aria-hidden="true"
+                className="relative h-16 rounded-lg border-[1.5px] border-border bg-card bg-size-[72px] transition-[border-color,box-shadow] duration-150 ease-out group-hover/option:border-input group-data-[state=checked]/option:border-foreground group-data-[state=checked]/option:ring-1 group-data-[state=checked]/option:ring-foreground"
+                style={
+                  id === "plain"
+                    ? undefined
+                    : { backgroundImage: `url(/backgrounds/${id}.svg)` }
+                }
+              >
+                {id === value ? <SelectedCheck /> : null}
+              </span>
+              <span className="truncate">
                 {es.customize.backgroundOptions[id]}
-              </Label>
-            </div>
+              </span>
+            </RadioGroupPrimitive.Item>
           ))}
-        </RadioGroup>
+        </RadioGroupPrimitive.Root>
       )}
     </FieldGroup>
   );

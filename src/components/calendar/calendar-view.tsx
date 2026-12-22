@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 
 import type { FamilyDate } from "@/data/contract";
 import type { WeekStart } from "@/domain/grid";
@@ -31,7 +31,7 @@ interface CalendarViewProps {
  * The 12 months in a vertical scroll container of their own, with the
  * slideshow-style month navigator beside it (above it on narrow screens).
  */
-export function CalendarView({
+function CalendarView({
   year,
   initialMonth,
   language,
@@ -66,7 +66,7 @@ export function CalendarView({
         yearView={yearView}
         language={language}
         currentMonth={currentMonth}
-        onSelect={(month) => scrollToMonth(month)}
+        onSelect={scrollToMonth}
       />
       <div
         ref={scrollerRef}
@@ -76,27 +76,34 @@ export function CalendarView({
         // The region scrolls, so it must be reachable with the keyboard.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="[container-type:size] relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-card focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset"
+        className="[container-type:size] relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset"
       >
         {yearView.months.map(({ month, weeks }) => (
           <section
             key={month}
             data-month={month}
-            className="@container flex min-h-[100cqh] flex-col p-3 md:p-5"
+            className="@container flex min-h-[100cqh] flex-col p-2 md:py-4 md:pr-6 md:pl-2"
           >
-            <Month
-              year={year}
-              month={month}
-              weeks={weeks}
-              language={language}
-              weekStart={weekStart}
-              background={background}
-              ownerName={ownerName}
-              datesReady={datesReady}
-            />
+            {/* Screen-only sheet of paper on the warm page; the grid itself stays on white. */}
+            <div className="flex min-h-0 flex-1 flex-col rounded-lg bg-card p-3 shadow-paper md:p-5">
+              <Month
+                year={year}
+                month={month}
+                weeks={weeks}
+                language={language}
+                weekStart={weekStart}
+                background={background}
+                ownerName={ownerName}
+                datesReady={datesReady}
+              />
+            </div>
           </section>
         ))}
       </div>
     </div>
   );
 }
+
+/** Memoized: re-renders only when its props change (see withStableParts). */
+const MemoCalendarView = memo(CalendarView);
+export { MemoCalendarView as CalendarView };

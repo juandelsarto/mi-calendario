@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef, type KeyboardEvent } from "react";
 
 import type { Month } from "@/domain/dates";
 import type { YearView } from "@/domain/merge";
@@ -16,12 +16,16 @@ interface MonthNavigatorProps {
   onSelect: (month: Month) => void;
 }
 
+const PREVIOUS_KEYS = new Set(["ArrowUp", "ArrowLeft"]);
+const NEXT_KEYS = new Set(["ArrowDown", "ArrowRight"]);
+
 /**
  * Slideshow-style month navigator: a vertical rail on the left (md and up) or a
  * horizontal strip on top (below md). Thumbnails are decorative; each button is
- * named by its month.
+ * named by its month. One tab stop (the current month); arrow keys, Home and
+ * End move the focus between months, Enter or Space jumps to the focused one.
  */
-export function MonthNavigator({
+function MonthNavigator({
   yearView,
   language,
   currentMonth,
@@ -47,13 +51,32 @@ export function MonthNavigator({
     }
   }, [currentMonth]);
 
+  const moveFocus = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const list = event.currentTarget.closest("ul");
+    if (!list) return;
+    const buttons = Array.from(
+      list.querySelectorAll<HTMLButtonElement>("button"),
+    );
+    const index = buttons.indexOf(event.currentTarget);
+    if (index === -1) return;
+    let next: number | null = null;
+    if (PREVIOUS_KEYS.has(event.key)) next = Math.max(0, index - 1);
+    else if (NEXT_KEYS.has(event.key))
+      next = Math.min(buttons.length - 1, index + 1);
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = buttons.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    buttons[next]?.focus({ preventScroll: true });
+  };
+
   return (
     <nav
       ref={navRef}
       aria-label={es.calendar.monthsNav}
-      className="relative shrink-0 [scrollbar-width:thin] overflow-x-auto border-b border-border bg-muted/40 p-1.5 md:w-32 md:overflow-x-hidden md:overflow-y-auto md:border-r md:border-b-0 md:p-2"
+      className="relative shrink-0 [scrollbar-width:thin] overflow-x-auto border-b border-border bg-background px-2 py-1.5 md:w-32 md:overflow-x-hidden md:overflow-y-auto md:border-b-0 md:px-3 md:py-3"
     >
-      <ul className="flex gap-1.5 md:flex-col md:gap-2">
+      <ul className="flex gap-1.5 md:flex-col md:gap-2.5">
         {yearView.months.map(({ month, weeks }) => {
           const isCurrent = month === currentMonth;
           return (
@@ -61,19 +84,30 @@ export function MonthNavigator({
               <button
                 type="button"
                 onClick={() => onSelect(month)}
+                onKeyDown={moveFocus}
                 aria-current={isCurrent ? "true" : undefined}
+                tabIndex={isCurrent ? 0 : -1}
                 className={cn(
-                  "flex w-full items-center gap-1.5 rounded-md border-2 border-transparent px-1.5 py-0.5 text-xs font-medium outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:flex-col md:gap-1 md:p-1",
-                  isCurrent && "border-primary bg-card",
+                  "group/month flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-xs font-semibold text-muted-foreground transition-[background-color,color,box-shadow] duration-150 ease-out outline-none hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex-col md:gap-1.5 md:p-1.5",
+                  isCurrent &&
+                    "bg-surface text-primary shadow-raised ring-2 ring-primary hover:text-primary",
                 )}
               >
-                <span className="block w-7 shrink-0 md:w-full">
+                <span className="block w-8 shrink-0 md:w-full">
                   <MonthThumbnail weeks={weeks} />
                 </span>
                 <span className="sr-only">
                   {monthName(language, yearView.year, month)}
                 </span>
-                <span aria-hidden="true">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "rounded-full leading-5",
+                    isCurrent
+                      ? "bg-primary px-2.5 text-primary-foreground"
+                      : "px-1",
+                  )}
+                >
                   {monthShortName(language, yearView.year, month)}
                 </span>
               </button>
@@ -84,3 +118,7 @@ export function MonthNavigator({
     </nav>
   );
 }
+
+/** Memoized: re-renders only when its props change (see withStableParts). */
+const MemoMonthNavigator = memo(MonthNavigator);
+export { MemoMonthNavigator as MonthNavigator };

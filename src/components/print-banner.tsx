@@ -11,7 +11,7 @@ export function PrintBanner({ onPrint }: { onPrint: () => void }) {
   return (
     <section
       aria-label={es.print.bannerText}
-      className="flex shrink-0 flex-wrap items-center justify-center gap-3 border-b border-border bg-accent px-3 py-3 text-accent-foreground md:px-5"
+      className="flex shrink-0 flex-wrap items-center justify-center gap-3 border-b border-badge-border bg-badge px-3 py-3 text-badge-foreground md:px-6"
     >
       <p className="text-sm font-semibold">{es.print.bannerText}</p>
       <Button type="button" size="lg" onClick={onPrint}>
