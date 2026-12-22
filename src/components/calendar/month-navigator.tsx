@@ -74,7 +74,7 @@ function MonthNavigator({
     <nav
       ref={navRef}
       aria-label={es.calendar.monthsNav}
-      className="relative shrink-0 [scrollbar-width:thin] overflow-x-auto border-b border-border bg-background px-2 py-1.5 md:w-32 md:overflow-x-hidden md:overflow-y-auto md:border-b-0 md:px-3 md:py-3"
+      className="relative shrink-0 [scrollbar-width:thin] overflow-x-auto border-b border-surround-border px-2 py-1.5 md:w-32 md:overflow-x-hidden md:overflow-y-auto md:border-b-0 md:px-3 md:py-3"
     >
       <ul className="flex gap-1.5 md:flex-col md:gap-2.5">
         {yearView.months.map(({ month, weeks }) => {
@@ -88,9 +88,9 @@ function MonthNavigator({
                 aria-current={isCurrent ? "true" : undefined}
                 tabIndex={isCurrent ? 0 : -1}
                 className={cn(
-                  "group/month flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-xs font-semibold text-muted-foreground transition-[background-color,color,box-shadow] duration-150 ease-out outline-none hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex-col md:gap-1.5 md:p-1.5",
+                  "group/month flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-xs font-semibold text-surround-muted transition-[background-color,color,box-shadow] duration-150 ease-out outline-none hover:bg-surround-raised hover:text-surround-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:flex-col md:gap-1.5 md:p-1.5",
                   isCurrent &&
-                    "bg-surface text-primary shadow-raised ring-2 ring-primary hover:text-primary",
+                    "bg-surround-raised text-primary ring-2 ring-primary hover:text-primary",
                 )}
               >
                 <span className="block w-8 shrink-0 md:w-full">

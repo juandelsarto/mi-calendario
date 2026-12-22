@@ -54,7 +54,7 @@ export function Header({
   const yearId = useId();
 
   return (
-    <header className="flex shrink-0 flex-col gap-2 border-b border-border bg-surface px-3 py-2.5 md:flex-row md:items-center md:gap-5 md:px-6 md:py-3.5">
+    <header className="flex shrink-0 flex-col gap-2 border-b border-surround-border bg-surround-raised px-3 py-2.5 md:flex-row md:items-center md:gap-5 md:px-6 md:py-3.5">
       <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
         <span
           aria-hidden="true"
@@ -64,7 +64,7 @@ export function Header({
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1 className="font-display text-xl leading-none text-foreground md:text-[1.75rem]">
+            <h1 className="font-display text-xl leading-none text-surround-foreground md:text-[1.75rem]">
               {es.app.title}
             </h1>
             {/* Plain text, not a control: the tooltip only repeats what screen readers already hear. */}
@@ -79,7 +79,7 @@ export function Header({
             </Tooltip>
           </div>
           {isEmbedded ? null : (
-            <p className="mt-1.5 hidden max-w-2xl text-[0.8125rem] text-pretty text-muted-foreground sm:block">
+            <p className="mt-1.5 hidden max-w-2xl text-[0.8125rem] text-pretty text-surround-muted sm:block">
               {es.app.tagline}
             </p>
           )}
@@ -90,7 +90,7 @@ export function Header({
         <div className="flex min-w-0 flex-1 flex-col gap-1 md:flex-none">
           <Label
             htmlFor={ownerId}
-            className="sr-only text-xs font-semibold text-label md:not-sr-only"
+            className="sr-only text-xs font-semibold text-surround-muted md:not-sr-only"
           >
             {es.header.ownerLabel}
           </Label>
@@ -113,7 +113,7 @@ export function Header({
         <div className="flex flex-col gap-1">
           <Label
             htmlFor={yearId}
-            className="sr-only text-xs font-semibold text-label md:not-sr-only"
+            className="sr-only text-xs font-semibold text-surround-muted md:not-sr-only"
           >
             {es.header.yearLabel}
           </Label>
@@ -138,7 +138,7 @@ export function Header({
         </div>
         <span
           aria-hidden="true"
-          className="mb-1 hidden h-7 w-px self-end bg-border md:block"
+          className="mb-1 hidden h-7 w-px self-end bg-surround-border md:block"
         />
         <div className="flex shrink-0 gap-2 md:gap-3">
           {customize}

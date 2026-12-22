@@ -16,6 +16,7 @@
  *   1. palette  (--palette-*)    raw values, never used directly in components
  *   2. semantic (--background…)  UI roles, mapped to Tailwind utilities below
  *   3. calendar (--calendar-*)   colors the user can customize at runtime
+ *   4. surround (--surround-*)   dark chrome around the preview, derived from tier 3
  * Light theme only: the calendar is meant for paper.
  */
 
@@ -95,6 +96,41 @@
     --calendar-primary-foreground: var(--palette-white);
     --calendar-secondary-foreground: var(--palette-ink-900);
     --calendar-accent-foreground: var(--palette-white);
+
+    /*
+     * 4. Surround: the dark chrome around the paper preview (page, header, month
+     * rail, legend). Derived at runtime from the palette by surroundStyleVars()
+     * in src/state/calendar-colors.ts; these defaults are the "Océano" values.
+     * The customize sheet and dialogs are portaled out of it and keep tier 2.
+     */
+    --surround: #0d2338;
+    --surround-raised: #182e44;
+    --surround-border: #354a5f;
+    --surround-foreground: #eff6fe;
+    --surround-muted: #bbc9d8;
+    --surround-mark: #9bcdff;
+    --surround-primary: #ff9d7e;
+    --surround-primary-hover: #ffc0ac;
+    --surround-primary-foreground: #0d2338;
+    --elevation-paper-on-dark:
+      0 2px 4px rgb(0 0 0 / 0.25), 0 14px 36px rgb(0 0 0 / 0.35);
+  }
+
+  /*
+   * Inside the surround the primary action and the focus ring switch to tones
+   * that read on dark. Light controls (outline buttons, selects) keep tier 2.
+   */
+  .surround {
+    --primary: var(--surround-primary);
+    --primary-hover: var(--surround-primary-hover);
+    --primary-foreground: var(--surround-primary-foreground);
+    --ring: var(--surround-foreground);
+    --elevation-primary:
+      inset 0 1px 0 rgb(255 255 255 / 0.35), 0 2px 8px rgb(0 0 0 / 0.35);
+    background-color: var(--surround);
+    color: var(--surround-foreground);
+    accent-color: var(--surround-primary);
+    scrollbar-color: var(--surround-border) transparent;
   }
 
   * {
@@ -170,6 +206,13 @@
   --color-calendar-secondary-foreground: var(--calendar-secondary-foreground);
   --color-calendar-accent-foreground: var(--calendar-accent-foreground);
 
+  --color-surround: var(--surround);
+  --color-surround-raised: var(--surround-raised);
+  --color-surround-border: var(--surround-border);
+  --color-surround-foreground: var(--surround-foreground);
+  --color-surround-muted: var(--surround-muted);
+  --color-surround-mark: var(--surround-mark);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -179,6 +222,7 @@
   --shadow-primary: var(--elevation-primary);
   --shadow-raised: var(--elevation-raised);
   --shadow-paper: var(--elevation-paper);
+  --shadow-paper-on-dark: var(--elevation-paper-on-dark);
   --shadow-sheet: var(--elevation-sheet);
 }
 

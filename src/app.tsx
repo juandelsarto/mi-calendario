@@ -14,7 +14,11 @@ import { useDataSource } from "@/data/data-source-provider";
 import { useHolidays } from "@/data/holidays/use-holidays";
 import { useEmbed } from "@/embed/embed-context";
 import { es } from "@/i18n/es";
-import { colorStyleVars, resolveColors } from "@/state/calendar-colors";
+import {
+  colorStyleVars,
+  resolveColors,
+  surroundStyleVars,
+} from "@/state/calendar-colors";
 import { buildShareUrl } from "@/state/share-link";
 import { getBrowserStorage } from "@/state/storage";
 import { usePreferences } from "@/state/use-preferences";
@@ -70,6 +74,11 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
     () => colorStyleVars({ primary, secondary, accent }),
     [primary, secondary, accent],
   );
+  // The chrome around the paper follows the same deferred palette.
+  const screenVars = useMemo(
+    () => ({ ...colorVars, ...surroundStyleVars({ primary, accent }) }),
+    [colorVars, primary, accent],
+  );
   const todayMonth = new Date().getMonth() + 1;
   const initialMonth = view.year === CURRENT_YEAR ? todayMonth : 1;
   const shared = { activeOwner, prefs };
@@ -93,7 +102,11 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
 
   return (
     <TooltipProvider>
-      <div className="flex h-dvh flex-col" style={colorVars} data-screen-only>
+      <div
+        className="surround flex h-dvh flex-col"
+        style={screenVars}
+        data-screen-only
+      >
         {printRequested ? <PrintBanner onPrint={() => window.print()} /> : null}
         <Header
           owners={owners}
@@ -118,7 +131,7 @@ function CalendarApp({ owners }: { owners: readonly Owner[] }) {
         {storageAvailable ? null : (
           <p
             role="status"
-            className="shrink-0 bg-muted px-3 py-1.5 text-sm md:px-5"
+            className="shrink-0 border-b border-surround-border bg-surround-raised px-3 py-1.5 text-sm text-surround-foreground md:px-5"
           >
             {es.storage.unavailable}
           </p>

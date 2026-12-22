@@ -76,7 +76,7 @@ function CalendarView({
         // The region scrolls, so it must be reachable with the keyboard.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="[container-type:size] relative min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset"
+        className="[container-type:size] relative min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset"
       >
         {yearView.months.map(({ month, weeks }) => (
           <section
@@ -84,8 +84,8 @@ function CalendarView({
             data-month={month}
             className="@container flex min-h-[100cqh] flex-col p-2 md:py-4 md:pr-6 md:pl-2"
           >
-            {/* Screen-only sheet of paper on the warm page; the grid itself stays on white. */}
-            <div className="flex min-h-0 flex-1 flex-col rounded-lg bg-card p-3 shadow-paper md:p-5">
+            {/* Screen-only sheet of paper on the dark surround; the grid itself stays on white. */}
+            <div className="flex min-h-0 flex-1 flex-col rounded-lg bg-card p-3 text-card-foreground shadow-paper-on-dark md:p-5">
               <Month
                 year={year}
                 month={month}
